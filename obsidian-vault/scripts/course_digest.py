@@ -11,12 +11,6 @@ Examples:
   python scripts/course_digest.py file my-notes/skilljar-m4.txt --name "Extra notes" --domain D3 --step s3
   python scripts/course_digest.py aic D3 --dry-run        # fetch + show what would be sent, no API call
 
-Needs `pip install anthropic` and ANTHROPIC_API_KEY (not needed for --dry-run).
-Model is pinned via CCARF_MODEL (default below). Output: Notes/Digests/<name> - digest.md
-
-Source text is saved under Notes/Digests/_sources/ for your own study. Don't redistribute it.
-Optional --style-file: a text file with a few questions you have already seen in your own mock
-exam account, used only to match style. The model is told not to reproduce them.
 """
 import argparse
 import html
@@ -287,7 +281,6 @@ def shuffle_questions(questions, seed):
 
 
 def render_md(name, code, step, weight_note, data, seed):
-    # data["_shuffled"] means the questions already have their final option order
     qs = data["questions"] if data.get("_shuffled") else shuffle_questions(data["questions"], seed)
     today = time.strftime("%Y-%m-%d")
     lines = ["---", "type: digest", f"domain: {code}", f"step: {step}", f"created: {today}",
