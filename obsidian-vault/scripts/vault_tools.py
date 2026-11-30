@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Query tools for the CCAR-F learning vault.
 
-Stdlib only (matplotlib is optional, used just for the chart image).
-
   python scripts/vault_tools.py stats [--days 14] [--no-write]
   python scripts/vault_tools.py search "stop_reason" [--limit 15]
   python scripts/vault_tools.py weak
 
-`stats` reads Daily Logs/*.md, prints a markdown report, and (unless --no-write)
+stats reads Daily Logs/*.md, prints a markdown report, and (unless --no-write)
 saves it to Insights/<date>-insights.md, with a chart if matplotlib is installed.
 """
 import argparse
@@ -25,7 +23,7 @@ DATE_FILE = re.compile(r"^\d{4}-\d{2}-\d{2}\.md$")
 
 # Exam weights (%) for CCAR-F.
 WEIGHTS = {"D1": 27.0, "D2": 18.0, "D3": 20.0, "D4": 20.0, "D5": 15.0}
-EXAM = "ccar-f"  # log lines without [exam:: ...] are treated as old CCDV-F logs and ignored
+EXAM = "ccar-f"
 
 
 def to_int(value, default=None):
