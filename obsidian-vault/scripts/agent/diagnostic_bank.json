@@ -1,0 +1,408 @@
+[
+ {
+  "id": "q01",
+  "domain": "D1",
+  "lesson": "1.1",
+  "stem": "An agent loop keeps calling tools until the task is finished. Which mechanism should decide whether to run another iteration?",
+  "options": [
+   "Stop as soon as the response contains any text block",
+   "Scan the assistant's text for phrases such as \"I'm done\" or \"task complete\"",
+   "Continue while the response's stop_reason is \"tool_use\" and stop when it is \"end_turn\"",
+   "Stop after a fixed number of iterations chosen at design time"
+  ],
+  "answers": [
+   2
+  ],
+  "why": "stop_reason is the structured signal for loop control. Parsing natural language is brittle, an iteration cap is only a safety net, and text blocks can appear alongside tool_use blocks."
+ },
+ {
+  "id": "q02",
+  "domain": "D1",
+  "lesson": "1.3",
+  "stem": "A coordinator runs a web-search subagent and then a synthesis subagent. The final report omits several sources the search subagent found. What is the most direct fix?",
+  "options": [
+   "Rely on subagents inheriting the coordinator's conversation history automatically",
+   "Switch the synthesis subagent to a larger model",
+   "Let the synthesis subagent message the search subagent directly for anything it is missing",
+   "Pass the search findings, with source URLs and metadata, explicitly in the synthesis subagent's prompt"
+  ],
+  "answers": [
+   3
+  ],
+  "why": "Subagents run with isolated context. Anything they need must be passed in their prompt, and communication flows through the coordinator."
+ },
+ {
+  "id": "q03",
+  "domain": "D1",
+  "lesson": "1.4",
+  "stem": "A support agent sometimes issues refunds before verifying the customer's identity (about 8% of cases) even though the system prompt says to verify first. What is the best fix?",
+  "options": [
+   "Reword the system prompt with stronger emphasis and capital letters",
+   "Add a programmatic prerequisite that blocks the refund tool until identity verification has succeeded",
+   "Lower the temperature so the model follows instructions more consistently",
+   "Add few-shot examples that show verification happening first"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "Prompt guidance is probabilistic. When a rule has financial or compliance consequences, enforce the ordering in code, hooks or a gate."
+ },
+ {
+  "id": "q04",
+  "domain": "D1",
+  "lesson": "1.5",
+  "stem": "Select TWO statements about Agent SDK hooks that are correct.",
+  "options": [
+   "Hooks only run once, when the session ends",
+   "Hooks are advisory suggestions that the model may choose to ignore",
+   "A PostToolUse hook can normalise tool results (for example, timestamps or status codes) before the model processes them",
+   "A PreToolUse hook can intercept an outgoing tool call and block or redirect it when it violates a policy threshold",
+   "Hooks replace the need for tools to return results"
+  ],
+  "answers": [
+   2,
+   3
+  ],
+  "why": "Hooks give deterministic interception points: PostToolUse can transform results, PreToolUse can enforce policy before a call runs. They are code, not suggestions."
+ },
+ {
+  "id": "q05",
+  "domain": "D1",
+  "lesson": "1.7",
+  "stem": "An engineer has finished analysing a codebase in one session and wants to compare two refactoring strategies from that same analysis baseline without the explorations polluting each other. What fits best?",
+  "options": [
+   "Start two brand-new sessions and repeat the analysis in each",
+   "Use fork_session to create independent branches from the shared baseline",
+   "Run both strategies in the same session one after the other",
+   "Resume the session twice at the same time with the same session name"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "fork_session branches from a shared baseline so each exploration has its own history while reusing the analysis."
+ },
+ {
+  "id": "q06",
+  "domain": "D2",
+  "lesson": "2.1",
+  "stem": "Two tools, get_customer and lookup_order, have near-identical one-line descriptions and the agent often calls the wrong one. What is the most effective first fix?",
+  "options": [
+   "Merge every tool into one generic tool with a free-text argument",
+   "Add few-shot examples to the system prompt and leave the descriptions unchanged",
+   "Rewrite the descriptions to state purpose, accepted input formats, example queries and when to use each tool instead of the other",
+   "Add a routing classifier in front of the agent that picks the tool by keyword"
+  ],
+  "answers": [
+   2
+  ],
+  "why": "Tool descriptions are the primary mechanism the model uses for selection. Clear boundaries and examples fix misrouting at the source before heavier machinery is added."
+ },
+ {
+  "id": "q07",
+  "domain": "D2",
+  "lesson": "2.2",
+  "stem": "A tool call to a search service times out. The tool currently returns an empty result list, and the agent tells the user nothing was found. How should the tool report this?",
+  "options": [
+   "Return the same empty list and let the agent decide from the context",
+   "Return a generic string \"Operation failed\"",
+   "Raise an exception that ends the whole agent run",
+   "Return a structured error with a category (for example transient/timeout), an isRetryable flag and a readable message, separate from a valid empty result"
+  ],
+  "answers": [
+   3
+  ],
+  "why": "An access failure and a valid empty result mean different things. Structured error metadata lets the agent retry, switch approach or report the gap accurately."
+ },
+ {
+  "id": "q08",
+  "domain": "D2",
+  "lesson": "2.3",
+  "stem": "An extraction agent must always return structured data through one of several extraction tools and must never answer in plain conversation. Which tool_choice setting fits when the right tool depends on the document?",
+  "options": [
+   "Omitting tool_choice and adding \"always call a tool\" to the prompt",
+   "tool_choice \"any\", so the model must call some tool but chooses which",
+   "Forcing one specific tool by name for every document",
+   "tool_choice \"auto\", because the model will usually call a tool"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "\"any\" guarantees a tool call while letting the model pick which tool. \"auto\" may return text, and a forced tool removes the choice."
+ },
+ {
+  "id": "q09",
+  "domain": "D2",
+  "lesson": "2.4",
+  "stem": "A team wants a shared Jira MCP server available to everyone who clones the repository, without committing the API token. What is the right setup?",
+  "options": [
+   "Put the server and the literal token in each engineer's ~/.claude.json",
+   "Commit the token to .mcp.json because the repository is private",
+   "Define the server in the project's .mcp.json and reference the token through ${JIRA_TOKEN} environment variable expansion",
+   "Describe the server in CLAUDE.md so the model sets it up itself"
+  ],
+  "answers": [
+   2
+  ],
+  "why": "Project-level .mcp.json is shared through version control; environment variable expansion keeps secrets out of it. ~/.claude.json is user-level and not shared."
+ },
+ {
+  "id": "q10",
+  "domain": "D2",
+  "lesson": "2.5",
+  "stem": "Select TWO pairings of built-in tool and task that are correct.",
+  "options": [
+   "Read to change a single line in place",
+   "Glob to search inside files for a string",
+   "Edit to search file names across the repository",
+   "Glob to find files by name pattern such as **/*.test.tsx",
+   "Grep to find every call site of a function by searching file contents"
+  ],
+  "answers": [
+   3,
+   4
+  ],
+  "why": "Grep searches file contents, Glob matches file paths, Read only reads and Edit makes targeted changes."
+ },
+ {
+  "id": "q11",
+  "domain": "D3",
+  "lesson": "3.1",
+  "stem": "A new engineer's Claude Code sessions ignore the team's coding conventions that only one senior engineer follows. Those conventions live in that engineer's ~/.claude/CLAUDE.md. What is the right fix?",
+  "options": [
+   "Move them to a directory-level CLAUDE.md in the senior engineer's checkout only",
+   "Move the shared conventions into the project's CLAUDE.md in version control",
+   "Paste the conventions into every prompt",
+   "Ask every engineer to copy the file into their own home directory"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "User-level CLAUDE.md is personal and not shared. Team conventions belong in the project-level file committed to the repository."
+ },
+ {
+  "id": "q12",
+  "domain": "D3",
+  "lesson": "3.2",
+  "stem": "You want every developer to get a /review command that follows the team's review checklist. Where should the command be defined?",
+  "options": [
+   "In ~/.claude/commands/ on your own machine",
+   "In .claude/commands/ inside the repository so it is version controlled and shared",
+   "In a comment at the top of each source file",
+   "In the system prompt of each developer's API integration"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "Project-scoped commands in .claude/commands/ travel with the repository. User-scoped commands are personal."
+ },
+ {
+  "id": "q13",
+  "domain": "D3",
+  "lesson": "3.3",
+  "stem": "Test files are spread across many directories and all need the same conventions, but only when Claude is editing test files. Which mechanism fits best?",
+  "options": [
+   "A single large root CLAUDE.md that loads for every task",
+   "A prompt reminder repeated at the start of each session",
+   "A CLAUDE.md in every directory that contains tests",
+   "A .claude/rules/ file with YAML frontmatter path globs such as **/*.test.tsx"
+  ],
+  "answers": [
+   3
+  ],
+  "why": "Path-scoped rules load only when matching files are in play, and they span directories, which per-directory CLAUDE.md files cannot do cleanly."
+ },
+ {
+  "id": "q14",
+  "domain": "D3",
+  "lesson": "3.4",
+  "stem": "A developer must restructure a monolith into several services, touching dozens of files with several valid architectural approaches. What is the best way to work?",
+  "options": [
+   "Use direct execution and let the model sort out the design while editing",
+   "Avoid Claude Code and ask for a description only",
+   "Use plan mode to explore and agree an approach before making changes",
+   "Make the change file by file with no overall plan and review at the end"
+  ],
+  "answers": [
+   2
+  ],
+  "why": "Large, ambiguous, multi-file changes with architectural choices benefit from plan mode. Direct execution suits small, clearly scoped changes."
+ },
+ {
+  "id": "q15",
+  "domain": "D3",
+  "lesson": "3.6",
+  "stem": "A CI job that runs Claude Code hangs because the CLI waits for interactive input. What is the correct approach?",
+  "options": [
+   "Pipe \"yes\" into the process",
+   "Run it inside a pseudo-terminal and send keystrokes",
+   "Set a longer job timeout",
+   "Run Claude Code non-interactively with the -p (print) flag"
+  ],
+  "answers": [
+   3
+  ],
+  "why": "The -p flag runs a single non-interactive pass suitable for pipelines, and can be combined with JSON output options for machine parsing."
+ },
+ {
+  "id": "q16",
+  "domain": "D4",
+  "lesson": "4.1",
+  "stem": "An automated code reviewer flags too many trivial style issues and developers have stopped reading its comments. The prompt says \"be conservative\". What is the best fix?",
+  "options": [
+   "Replace vague wording with explicit criteria: which categories to report (bugs, security) and which to skip, with concrete examples",
+   "Add \"only report important issues\" in capital letters",
+   "Ask the model to attach a confidence score and filter on it",
+   "Switch to a larger model without changing the prompt"
+  ],
+  "answers": [
+   0
+  ],
+  "why": "Explicit categorical criteria beat general words like conservative or important. Self-reported confidence is poorly calibrated."
+ },
+ {
+  "id": "q17",
+  "domain": "D4",
+  "lesson": "4.3",
+  "stem": "Select TWO statements about structured output with tool use that are correct.",
+  "options": [
+   "A tool with a JSON schema removes JSON syntax errors from the output",
+   "Making a field optional or nullable lets the model return null instead of inventing a value when the source lacks it",
+   "tool_choice \"auto\" guarantees the extraction tool is called",
+   "Marking a field required guarantees the information exists in the source document",
+   "The schema also guarantees extracted values are semantically correct (line items sum to the total)"
+  ],
+  "answers": [
+   0,
+   1
+  ],
+  "why": "Schemas fix structure, not meaning. Nullable fields reduce fabrication; required fields can encourage it. Only \"any\" or a forced tool guarantees a call."
+ },
+ {
+  "id": "q18",
+  "domain": "D4",
+  "lesson": "4.4",
+  "stem": "Invoice extraction keeps failing validation because the purchase-order number is not on some invoices. The pipeline retries with the validation error each time and still fails. What is the best response?",
+  "options": [
+   "Switch to a larger model for all invoices",
+   "Make the field nullable and route missing values to review, because retries cannot recover information absent from the source",
+   "Increase the retry limit to ten",
+   "Add stronger wording that the PO number must be returned"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "Validation-retry works for format and extraction mistakes. It cannot fix absent information, so model it as null and handle it downstream."
+ },
+ {
+  "id": "q19",
+  "domain": "D4",
+  "lesson": "4.5",
+  "stem": "Workflow A is a pre-merge check that blocks developers until it finishes. Workflow B is an overnight technical-debt report. Which processing approach fits?",
+  "options": [
+   "Batches for A and synchronous calls for B",
+   "Synchronous calls for A and the Message Batches API for B",
+   "Synchronous calls for both because batches are unreliable",
+   "Message Batches API for both to save cost"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "Batches are about 50% cheaper but offer no latency guarantee (up to 24 hours), so they suit latency-tolerant work, not blocking checks."
+ },
+ {
+  "id": "q20",
+  "domain": "D4",
+  "lesson": "4.6",
+  "stem": "A single-pass review of a 14-file pull request gives uneven depth and contradictory findings. What is the most effective redesign?",
+  "options": [
+   "Have the same session that wrote the code review it again",
+   "Ask the model to review more carefully in the same pass",
+   "Add a larger context window and keep one pass",
+   "Review each file in its own focused pass, then run a separate integration pass for cross-file issues"
+  ],
+  "answers": [
+   3
+  ],
+  "why": "Per-file passes give consistent depth and a dedicated cross-file pass catches integration issues. A session reviewing its own work is a weaker reviewer."
+ },
+ {
+  "id": "q21",
+  "domain": "D5",
+  "lesson": "5.1",
+  "stem": "A long support conversation covers three issues. After progressive summarisation the agent forgets exact order amounts and dates. What is the best fix?",
+  "options": [
+   "Keep a persistent block of extracted case facts (amounts, dates, IDs) that is included in every prompt outside the summarised history",
+   "Rely on the model to recall figures from the summary",
+   "Summarise more aggressively to save space",
+   "Restart the conversation after every issue and discard the facts"
+  ],
+  "answers": [
+   0
+  ],
+  "why": "Summaries lose transactional detail. Keeping key facts in a structured block preserves them across summarisation."
+ },
+ {
+  "id": "q22",
+  "domain": "D5",
+  "lesson": "5.2",
+  "stem": "A customer says \"I want to talk to a person\", although the agent could resolve the issue itself. What should the agent do?",
+  "options": [
+   "Try to resolve it first and escalate only if the customer asks again",
+   "Honour the request and escalate immediately with a summary of the case",
+   "Ask the model to rate its own confidence and decide",
+   "Escalate only if sentiment analysis shows high frustration"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "An explicit request for a human is honoured. Sentiment and self-reported confidence are unreliable escalation triggers."
+ },
+ {
+  "id": "q23",
+  "domain": "D5",
+  "lesson": "5.3",
+  "stem": "A search subagent times out on one of four sub-queries in a research system. What should it return to the coordinator?",
+  "options": [
+   "Nothing, so that the whole run terminates",
+   "An empty result marked as success",
+   "A generic \"search unavailable\" message",
+   "A structured error with the failed query, the failure type, any partial results and alternatives, so the coordinator can decide what to do"
+  ],
+  "answers": [
+   3
+  ],
+  "why": "Propagating structured context lets the coordinator retry, reroute or report the gap. Silent empty results hide a coverage hole."
+ },
+ {
+  "id": "q24",
+  "domain": "D5",
+  "lesson": "5.5",
+  "stem": "An extraction system reports 97% overall accuracy and the team plans to remove human review. What should they check first?",
+  "options": [
+   "Whether the model's confidence scores are high on average",
+   "Accuracy per document type and field using stratified samples, because the aggregate can hide weak segments",
+   "Total volume processed last month",
+   "Nothing, since 97% exceeds the acceptable threshold"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "Aggregate accuracy can mask poor performance on specific document types or fields. Stratified sampling reveals where human review is still needed."
+ },
+ {
+  "id": "q25",
+  "domain": "D5",
+  "lesson": "5.6",
+  "stem": "Two credible sources report different statistics for the same metric in a multi-source research report. How should the synthesis handle it?",
+  "options": [
+   "Average the two numbers",
+   "Include both values with attribution (source and date) and note the conflict",
+   "Pick the value from the more recent-looking source and drop the other",
+   "Omit the metric from the report"
+  ],
+  "answers": [
+   1
+  ],
+  "why": "Preserving claim-source mappings and showing conflicts with attribution is more trustworthy than silently choosing, averaging or omitting."
+ }
+]

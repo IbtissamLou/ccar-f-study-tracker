@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F Study Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0d16;--win:#1a1726;--win2:#201c2f;--line:#2e2943;--ink:#e9e6f4;--mute:#8d88a6;
+  --purple:#a78bfa;--teal:#5eead4;--yellow:#fbbf24;--red:#f87171;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.55;
+  background:radial-gradient(900px 500px at 20% -10%,#2a1f4a55,transparent),radial-gradient(800px 500px at 100% 10%,#0f3a3a40,transparent),var(--bg);
+  padding:28px 14px 80px}
+.window{max-width:940px;margin:0 auto;background:var(--win);border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 80px #0009}
+.titlebar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);color:var(--mute);font-size:.9rem;border-radius:14px 14px 0 0;background:#1d1a2b}
+.dot{width:13px;height:13px;border-radius:50%}
+.dot.p{background:var(--purple)}.dot.t{background:var(--teal)}.dot.y{background:var(--yellow)}
+.titlebar span.t{margin-left:10px}
+.content{padding:26px 28px 30px}
+
+/* header */
+.hero{display:flex;gap:26px;align-items:center;margin-bottom:22px}
+.mascot{flex:none;width:112px;height:112px;position:relative}
+.mascot svg{width:100%;height:100%;image-rendering:pixelated;overflow:visible}
+.mascot .body{fill:var(--purple);transition:opacity .4s}
+.mascot.asleep .body{opacity:.4}
+.mascot.asleep .eyes-open{display:none}
+.mascot.awake .eyes-closed,.mascot.awake .zzz{display:none}
+.mascot.awake svg{animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 0 14px #a78bfa77)}
+.mascot .eyes-open rect{fill:#1a1726}
+.mascot .eyes-closed rect{fill:#1a1726;opacity:.8}
+.mascot .tent{fill:var(--purple);opacity:.5}
+.zzz{font:700 13px var(--mono);fill:var(--teal);animation:zz 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-10px)}}
+.hero h1{margin:0 0 6px;font:700 1.55rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.hero p{margin:0;color:var(--mute)}
+.mood{color:var(--teal);margin-top:8px!important;font-size:1rem}
+
+/* progress */
+.progress{position:sticky;top:0;z-index:10;background:var(--win);padding:14px 0 16px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.prow{display:flex;align-items:center;gap:16px;margin:6px 0}
+.prow .lbl{width:58px;color:var(--mute);letter-spacing:.08em;font-size:.82rem}
+.track{flex:1;height:10px;border-radius:99px;background:#13111c;border:1px solid var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:99px;transition:width .35s}
+.track i.study{background:linear-gradient(90deg,#2dd4bf,var(--teal))}
+.track i.build{background:linear-gradient(90deg,#7c5cf0,var(--purple))}
+.prow .pct{width:44px;text-align:right}
+.prow .pct.study{color:var(--teal)}.prow .pct.build{color:var(--purple)}
+.nextline{color:var(--mute);font-size:.8rem;margin-top:6px}
+.nextline b{color:var(--yellow);font-weight:500}
+
+/* sections */
+details.sec{border-bottom:1px solid var(--line)}
+details.sec>summary{display:flex;align-items:center;gap:14px;padding:18px 0;cursor:pointer;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+.chip{flex:none;font-size:.72rem;letter-spacing:.1em;padding:4px 9px;border-radius:6px;background:#2a2640;color:#b9b3d4;border:1px solid #3a3558}
+.chip.ref{color:var(--yellow);border-color:#5a4a1a;background:#2b2412}
+.chip.app{color:var(--purple);border-color:#4a3d86;background:#241f40}
+.sname{font:600 1.12rem var(--sans);flex:1;min-width:0}
+.sname small{display:block;font:400 .74rem var(--mono);color:var(--mute);margin-top:2px;letter-spacing:.02em}
+.cnt{color:var(--mute);font-size:.95rem}
+.chev{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--mute);transition:transform .2s}
+details.sec[open]>summary .chev{transform:rotate(180deg)}
+details.sec.complete .chip{color:#0d1d1a;background:var(--teal);border-color:var(--teal)}
+details.sec.complete .cnt{color:var(--teal)}
+details.sec.here .chip{color:#1c1500;background:var(--yellow);border-color:var(--yellow)}
+.secbody{padding:0 0 22px}
+.tip{border-left:3px solid var(--purple);background:#221e35;color:#a7a2c0;padding:14px 18px;margin:0 0 14px 16px;border-radius:0 8px 8px 0;font-family:var(--sans);font-size:.95rem}
+.pills{margin:0 0 6px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:.72rem;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.pill.w{color:var(--yellow);border-color:#5a4a1a}
+.links{margin:8px 0 10px 16px;font-size:.78rem;display:flex;gap:8px;flex-wrap:wrap}
+.links a{color:var(--teal);text-decoration:none;border:1px solid #1f4a45;padding:3px 9px;border-radius:99px}
+.links a:hover{background:#12302d}
+
+/* tasks */
+.task{display:flex;gap:14px;align-items:flex-start;padding:11px 14px;margin:2px 0;border-radius:8px;transition:background .15s}
+.task:hover{background:#221e33}
+.task input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin-top:1px;border:1.5px solid #4d4770;border-radius:5px;background:#14121d;cursor:pointer;display:grid;place-content:center;transition:.15s}
+.task input:hover{border-color:var(--teal)}
+.task input:checked{background:var(--teal);border-color:var(--teal)}
+.task.b input:hover{border-color:var(--purple)}
+.task.b input:checked{background:var(--purple);border-color:var(--purple)}
+.task input:checked::after{content:"";width:5px;height:10px;border:solid #0d1520;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.task label{flex:1;cursor:pointer}
+.task small{display:block;color:var(--mute);font-size:.78rem;margin-top:2px}
+.task.done label{color:#6c6788;text-decoration:line-through;text-decoration-color:#4d4770}
+.task.done small{text-decoration:none}
+.sub{display:flex;align-items:center;gap:10px;margin:18px 0 6px 14px;font-size:.74rem;letter-spacing:.14em;color:var(--purple)}
+.sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#4a3d86,transparent)}
+
+/* quiz */
+details.quiz{margin:16px 0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--win2)}
+details.quiz>summary{cursor:pointer;padding:11px 14px;color:var(--yellow);font-size:.82rem;letter-spacing:.06em;list-style:none}
+details.quiz>summary::-webkit-details-marker{display:none}
+details.quiz>summary::before{content:"▸ ";}
+details.quiz[open]>summary::before{content:"▾ ";}
+.qwrap{padding:0 14px 12px}
+.q{margin:12px 0}
+.q b{font-weight:500}
+button.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 12px;border:1px solid var(--line);background:#17141f;color:var(--ink);border-radius:8px;cursor:pointer;font:inherit;font-size:.85rem}
+button.opt:hover{border-color:var(--purple)}
+button.opt.good{border-color:var(--teal);background:#12302d;color:var(--teal)}
+button.opt.bad{border-color:var(--red);background:#341a1e;color:var(--red)}
+.why{display:none;font-size:.8rem;color:var(--mute);margin-top:4px;padding-left:4px}
+
+/* reference */
+.ref{margin:0 0 4px 16px}
+.ref details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--win2)}
+.ref summary{cursor:pointer;padding:11px 14px;font-family:var(--sans);font-weight:600}
+.ref .in{padding:0 16px 14px;font-size:.84rem}
+.ref ul{margin:6px 0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{color:var(--purple);font-weight:500;background:#1d1a2b}
+code{background:#2a2640;color:var(--teal);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#13111c;border:1px solid var(--line);color:#c9c4e2;padding:14px;border-radius:8px;overflow:auto;font-size:.76rem;line-height:1.4}
+.trap{border-left:3px solid var(--yellow);padding:8px 12px;margin:8px 0;background:#241f13;border-radius:0 8px 8px 0;font-size:.84rem}
+.trap b{color:var(--yellow)}
+textarea{width:100%;background:#13111c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:.85rem;resize:vertical}
+textarea:focus{outline:none;border-color:var(--purple)}
+
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:var(--mute);font-size:.76rem;flex-wrap:wrap;gap:10px}
+button.reset{background:none;border:1px solid var(--line);color:var(--mute);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:.76rem}
+button.reset:hover{color:var(--red);border-color:var(--red)}
+/* agent button + toast */
+.agentchip{flex:none;background:#241f40;color:var(--purple);border:1px solid #4a3d86;border-radius:99px;padding:4px 11px;font:inherit;font-size:.74rem;cursor:pointer;letter-spacing:.04em}
+.agentchip:hover{background:#2e2752;border-color:var(--purple)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2412;color:var(--yellow);border:1px solid #5a4a1a;border-radius:10px;padding:12px 16px;font-size:.82rem;max-width:min(560px,92vw);z-index:50;display:none;box-shadow:0 10px 40px #000a}
+#toast code{background:#1d1a2b}
+/* focus + obsidian */
+.chip.focus{color:var(--teal);border-color:#1f4a45;background:#12302d}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:6px 0 0 16px}
+.box{border:1px solid var(--line);background:var(--win2);border-radius:10px;padding:16px}
+.box h3{margin:0 0 8px;font:600 .74rem var(--mono);letter-spacing:.14em;color:var(--purple);text-transform:uppercase}
+.clock{font:700 3rem var(--mono);letter-spacing:.04em;line-height:1.1;margin:2px 0 8px}
+.clock.break{color:var(--yellow)}
+.phase{font-size:.74rem;letter-spacing:.14em;color:var(--teal)}
+.phase.break{color:var(--yellow)}
+.f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.f .mute{color:var(--mute);font-size:.78rem}
+select,input[type=text],input[type=number]{background:#13111c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:.82rem;max-width:100%}
+select:focus,input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--purple)}
+input[type=number]{width:60px}
+.btn{background:#17141f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.btn:hover{border-color:var(--purple)}
+.btn.primary{background:var(--teal);color:#0d1d1a;border-color:var(--teal);font-weight:700}
+.btn.primary:hover{filter:brightness(1.1)}
+.rate{display:none;align-items:center;gap:6px;margin:10px 0;font-size:.8rem;color:var(--yellow)}
+.rate button{width:30px;height:30px;padding:0}
+.mini{margin:10px 0 0;padding:0;list-style:none;font-size:.78rem;color:var(--mute)}
+.mini li{padding:4px 0;border-top:1px solid var(--line)}
+.mini b{color:var(--ink);font-weight:500}
+.vstatus{font-size:.78rem;color:var(--mute);margin-top:8px}
+.vstatus.ok{color:var(--teal)}.vstatus.err{color:var(--red)}
+@media (max-width:720px){.pgrid{grid-template-columns:1fr;margin-left:0}}
+@media (max-width:620px){.hero{flex-direction:column;align-items:flex-start}.content{padding:20px 14px}.mascot{width:90px;height:90px}}
+.wkday .task .agentchip{margin-left:auto;flex:none}
+.wkday .task{align-items:center}
+.wkday.today>summary{color:var(--teal)}
+.wknote{color:var(--mute);font-size:.8rem;margin:6px 0 10px}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><span class="dot p"></span><span class="dot t"></span><span class="dot y"></span><span class="t">inky@tracker — ccar-f-study.plan</span></div>
+  <div class="content">
+    <div class="hero">
+      <div class="mascot asleep" id="inky" aria-hidden="true"></div>
+      <div>
+        <h1>CCAR-F — Study Plan</h1>
+        <p>Claude Certified Architect · Foundations. Check things off as you study and build.</p>
+        <p class="mood" id="mood"></p>
+      </div>
+    </div>
+
+    <div class="progress">
+      <div class="prow"><span class="lbl">STUDY</span><div class="track"><i class="study" id="barS"></i></div><span class="pct study" id="pctS">0%</span></div>
+      <div class="prow"><span class="lbl">BUILD</span><div class="track"><i class="build" id="barB"></i></div><span class="pct build" id="pctB">0%</span></div>
+      <div class="nextline" id="nextline"></div>
+    </div>
+
+    <details class="sec" id="focusPanel" data-sec="focusPanel">
+      <summary><span class="chip focus">FOCUS</span><span class="sname">Pomodoro &amp; Obsidian log<small>time your sessions, capture notes, sync everything to your vault</small></span><span class="cnt" id="todaycnt"></span><span class="chev"></span></summary>
+      <div class="secbody">
+        <div class="pgrid">
+          <div class="box">
+            <h3>Pomodoro</h3>
+            <div class="phase" id="phase">FOCUS</div>
+            <div class="clock" id="clock">25:00</div>
+            <div class="f"><select id="pStep"></select><select id="pKind"><option value="study">study</option><option value="build">build</option></select></div>
+            <div class="f"><input type="text" id="pTopic" placeholder="topic, e.g. stop_reason" style="flex:1;min-width:140px"></div>
+            <div class="f"><button class="btn primary" id="pStart">start</button><button class="btn" id="pPause">pause</button><button class="btn" id="pFinish">finish early</button><button class="btn" id="pDiscard">discard</button></div>
+            <div class="f"><button class="btn" id="pInt">+ interruption (<span id="pIntN">0</span>)</button><span class="mute">focus <input type="number" id="pFocusMin" value="25" min="1" max="120"> break <input type="number" id="pBreakMin" value="5" min="1" max="60"></span></div>
+            <div class="rate" id="rate"><span>how focused?</span><button class="btn" data-rate="1">1</button><button class="btn" data-rate="2">2</button><button class="btn" data-rate="3">3</button><button class="btn" data-rate="4">4</button><button class="btn" data-rate="5">5</button><button class="btn" data-rate="0">skip</button></div>
+            <ul class="mini" id="todayList"></ul>
+          </div>
+          <div class="box">
+            <h3>Quick capture</h3>
+            <div class="f"><select id="cKind"><option value="note">note</option><option value="resource">resource</option><option value="weak">weak spot</option></select><span class="mute">tagged with the step selected on the left</span></div>
+            <div class="f"><input type="text" id="cText" placeholder="what did you learn, find, or forget?" style="flex:1;min-width:160px"><button class="btn primary" id="cAdd">add</button></div>
+            <ul class="mini" id="capList"></ul>
+            <h3 style="margin-top:18px">Obsidian vault</h3>
+            <div class="f"><button class="btn primary" id="vConnect">connect vault folder</button><button class="btn" id="dlDay">download today's log</button><button class="btn" id="dlPlan">download Study Plan.md</button></div>
+            <div class="vstatus" id="vStatus">Not connected. Connected mode writes Daily Logs/ and Study Plan.md for you (Chrome or Edge). Otherwise download and drop the files into the vault.</div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div id="view"></div>
+    <div id="toast" role="status"></div>
+
+    <footer>
+      <span>exam · 60 questions · 120 min · pass 720 / 1000</span>
+      <button class="reset" id="reset">reset progress</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+const AIC="https://aicertguides.com/learn/";
+const AGENT_BASE_DIAG="http://localhost:8765";
+const LESSONS={
+ s1:{slug:"1-agentic-architecture",items:[
+  ["1.1","1-1-agentic-loops","Agentic Loops","stop_reason drives the loop: tool_use continues, end_turn stops. Not text parsing, not an iteration cap."],
+  ["1.2","1-2-orchestration-patterns","Multi-Agent Orchestration","Hub-and-spoke: the coordinator owns all communication and decomposes the task; watch for too-narrow decomposition."],
+  ["1.3","1-3-subagent-invocation-context","Subagent Invocation and Context Passing","Isolated context: pass findings explicitly. Parallel subagents = several Task calls in one response; allowedTools needs Task."],
+  ["1.4","1-4-workflow-enforcement-handoff","Workflow Enforcement and Handoff","Hard rules need programmatic gates, not prompt wording. Structured handoff summaries to humans."],
+  ["1.5","1-5-agent-sdk-hooks","Agent SDK Hooks","PreToolUse blocks/redirects policy violations; PostToolUse normalises results. Deterministic, unlike prompts."],
+  ["1.6","1-6-task-decomposition","Task Decomposition Strategies","Fixed pipelines (prompt chaining) for predictable work; adaptive decomposition for open-ended work."],
+  ["1.7","1-7-session-state-resumption","Session State and Resumption","Resume a named session, fork_session to explore alternatives, start fresh with a summary when tool results are stale."]]},
+ s2:{slug:"2-tool-design-mcp",items:[
+  ["2.1","2-1-tool-schema-design","Tool Interface Design","Descriptions are the primary selection lever: purpose, inputs, examples, boundaries. Split or rename overlapping tools."],
+  ["2.2","2-2-structured-error-responses","Structured Error Responses","errorCategory, isRetryable, readable message. Access failure is not the same as a valid empty result."],
+  ["2.3","2-3-tool-distribution-choice","Tool Distribution and Tool Choice","Scope a few tools per agent role (4-5, not 18). tool_choice: auto / any / forced tool."],
+  ["2.4","2-4-mcp-server-integration","MCP Server Integration",".mcp.json (project, shared, ${ENV} expansion) vs ~/.claude.json (user). Resources for catalogs."],
+  ["2.5","2-5-built-in-tools","Built-in Tools","Grep = contents, Glob = file names, Read/Write whole file, Edit targeted (fallback Read+Write)."]]},
+ s3:{slug:"3-claude-code-config",items:[
+  ["3.1","3-1-claude-md-hierarchy","CLAUDE.md Hierarchy, Scoping, Modular Organisation","User vs project vs directory levels; shared conventions belong in the project file; @import for modularity."],
+  ["3.2","3-2-slash-commands-skills","Custom Slash Commands and Skills",".claude/commands (shared via repo) vs ~/.claude; skills with SKILL.md, context: fork, allowed-tools."],
+  ["3.3","3-3-path-specific-rules","Path-Specific Rules",".claude/rules/ with YAML path globs load conventions only for matching files, across directories."],
+  ["3.4","3-4-plan-mode-execution","Plan Mode vs Direct Execution","Plan mode for large, ambiguous, multi-file work; direct for small clear changes; Explore subagent isolates discovery."],
+  ["3.5","3-5-iterative-refinement","Iterative Refinement Techniques","Concrete examples, test-driven iteration, interview pattern, batch vs sequential feedback."],
+  ["3.6","3-6-cicd-integration","CI/CD Integration","claude -p for non-interactive runs; --output-format json + --json-schema; independent reviewer; avoid duplicate comments."]]},
+ s4:{slug:"4-prompt-engineering",items:[
+  ["4.1","4-1-system-prompts","System Prompts with Explicit Criteria","Explicit categorical criteria beat 'be conservative'; confidence self-reports are not calibrated."],
+  ["4.2","4-2-few-shot-prompting","Few-Shot Prompting","Targeted examples for ambiguous cases and consistent format; show reasoning for the choice."],
+  ["4.3","4-3-structured-output","Structured Output with Tool Use","Schemas fix syntax, not semantics. Nullable/optional fields stop fabrication; 'other' + detail enums."],
+  ["4.4","4-4-validation-retry-loops","Validation, Retry and Feedback Loops","Retry with document + failed output + specific error. Retries cannot fix information missing from the source."],
+  ["4.5","4-5-batch-processing","Batch Processing Strategies","Batches: 50% cheaper, up to 24 h, no SLA, no multi-turn tools; custom_id. Sync for blocking, batch for overnight."],
+  ["4.6","4-6-multi-pass-review","Multi-Instance and Multi-Pass Review","Per-file passes + cross-file integration pass; independent instance beats self-review."]]},
+ s5:{slug:"5-context-management",items:[
+  ["5.1","5-1-context-window-management","Context Window Management","Persistent case-facts block; lost-in-the-middle; trim tool output; summaries lose transactional facts."],
+  ["5.2","5-2-escalation-ambiguity","Escalation and Ambiguity Resolution","Honour explicit human requests; escalate on policy gaps; not on sentiment or self-reported confidence; ask for identifiers."],
+  ["5.3","5-3-error-propagation","Error Propagation in Multi-Agent Systems","Handle transient errors locally; propagate structured failures with partial results; never silent empty success."],
+  ["5.4","5-4-codebase-exploration","Codebase Exploration and Context Degradation","Scratchpad files, subagents for exploration, /compact, summaries between phases."],
+  ["5.5","5-5-human-review-calibration","Human Review and Confidence Calibration","Stratified sampling; accuracy by document type and field; aggregate accuracy hides weak segments."],
+  ["5.6","5-6-information-provenance","Information Provenance and Multi-Source Synthesis","Keep claim-source mappings; show conflicts with attribution; include dates."]]},
+};
+const LESSON_URL=(s,l)=>AIC+LESSONS[s].slug+"/"+l[1];
+const mk=(id,name,domain,weight,tip,quiz,app)=>({id,name,codes:domain,weight:domain+" · "+weight,time:LESSONS[id].items.length+" lessons",domain,
+  tip,links:[[domain+" lessons ("+LESSONS[id].items.length+")",AIC+LESSONS[id].slug]],
+  study:[...LESSONS[id].items.map(l=>[l[0]+" "+l[2],l[3]]),["Take the agent quiz for each lesson and score 80% or better","Log every miss as a weak spot (it is saved to your vault automatically)."]],
+  app,quiz,lessonIds:LESSONS[id].items.map(l=>l[0])});
+const STEPS=[
+ mk("s1","Agentic Architecture & Orchestration","D1","27%","The biggest domain (about 16 of 60 questions). Almost every answer reduces to: who controls the loop, who gets which context, and what is enforced in code.",
+  [{q:"What decides whether an agent loop runs another iteration?",o:["Searching the text for 'done'","stop_reason is tool_use (continue) or end_turn (stop)","A fixed iteration count","Whether any text block exists"],a:1,w:"stop_reason is the structured signal; caps are only a safety net."},
+   {q:"A refund must never happen before identity verification. Best control?",o:["Stronger prompt wording","Few-shot examples","A programmatic prerequisite gate or hook","Lower temperature"],a:2,w:"Prompts are probabilistic; enforce critical ordering in code."}],
+  [["Agent loop over your SQLite activity tools, controlled by stop_reason"],["PreToolUse hook that blocks any write tool unless the user confirmed"]]),
+ mk("s2","Tool Design & MCP Integration","D2","18%","Tool descriptions drive selection. Know structured errors, tool_choice values and where MCP config lives.",
+  [{q:"Two tools get confused. First fix?",o:["Add a keyword router","Merge them into one tool","Rewrite descriptions with purpose, inputs, examples and boundaries","Add a bigger model"],a:2,w:"Descriptions are the primary selection lever."},
+   {q:"Where do you put a shared MCP server definition that uses a secret token?",o:["~/.claude.json with the token","Project .mcp.json with ${ENV_VAR} expansion","CLAUDE.md","Commit the token"],a:1,w:"Project-level file is shared; env expansion keeps secrets out."}],
+  [["Expose the activity DB as a read-only MCP server with structured error responses"],["Give each subagent only the 4-5 tools its role needs"]]),
+ mk("s3","Claude Code Configuration & Workflows","D3","20%","Hierarchy and scope questions: who gets the rule, when does it load, interactive vs CI.",
+  [{q:"Test files across many directories need the same conventions only when editing tests. Use:",o:["Root CLAUDE.md","A CLAUDE.md in every directory",".claude/rules/ with a path glob","A reminder in each prompt"],a:2,w:"Path-scoped rules load conditionally and span directories."},
+   {q:"A CI job hangs waiting for input. Fix?",o:["Pipe yes","Longer timeout","claude -p","Use a pseudo-terminal"],a:2,w:"-p runs non-interactively."}],
+  [["Add a project CLAUDE.md and .claude/rules/ for the tracker repo"],["A /review slash command in .claude/commands/ and a claude -p CI check"]]),
+ mk("s4","Prompt Engineering & Structured Output","D4","20%","Explicit criteria, tool_use schemas, validation-retry, batch vs sync, independent review.",
+  [{q:"Which statement about JSON schemas via tool use is true?",o:["They guarantee semantically correct values","They eliminate syntax errors but not semantic ones","Required fields guarantee the data exists","tool_choice auto guarantees a call"],a:1,w:"Structure, not meaning."},
+   {q:"Overnight report vs blocking pre-merge check?",o:["Batch both","Sync both","Batch overnight, sync for the blocking check","Sync overnight, batch blocking"],a:2,w:"Batches have no latency guarantee."}],
+  [["Habit-summary prompt with explicit criteria and a tool-use JSON schema (nullable fields)"],["Validation + retry loop that sends the error back, and nulls for missing data"]]),
+ mk("s5","Context Management & Reliability","D5","15%","Preserve facts, escalate correctly, propagate errors with context, keep provenance.",
+  [{q:"After summarisation the agent forgets order amounts. Fix?",o:["Summarise harder","Persistent case-facts block in every prompt","Hope the model recalls","Restart each issue"],a:1,w:"Summaries lose transactional facts."},
+   {q:"The customer asks for a human. The agent could solve it. Do you:",o:["Try first","Escalate on sentiment only","Honour the request and escalate with a summary","Ask the model its confidence"],a:2,w:"Explicit requests are honoured."}],
+  [["Persist a facts block (dates, durations, goals) outside the chat summary"],["Show conflicting numbers with source and date in the weekly report"]]),
+ {id:"s6",name:"Mock Exams & Final Review",codes:"Mocks",domain:"Mocks",weight:"exam readiness",time:"last 2 days",
+  tip:"Timed, closed book. Aim for 75% or better in every domain; the pass mark is 720/1000 on a scaled score, not 72%.",
+  links:[["aicertguides free diagnostic (10 questions)","https://aicertguides.com/diagnostic"],["aicertguides practice exams","https://aicertguides.com/"]],
+  study:[["Mock 1, timed, 60 questions in 120 minutes, closed book"],["Mark it, log every miss as a weak spot, fix the 2 weakest domains"],["Mock 2, timed"],["Retake the diagnostic from the agent and compare it with your first result"],["Skim Cheat Sheet, Exam Traps and My weak spots (1 hour max)"],["Exam day: photo ID, Pearson VUE sign-in, quiet room or test-centre route"]],
+  app:[],quiz:[],lessonIds:[]}
+];
+const CHEAT=[
+ ["Out of scope (skip these)",`<ul><li>Fine-tuning, RLHF, Constitutional AI, Claude internals</li><li>API auth, billing, OAuth, key rotation, rate limits, pricing maths</li><li>Hosting or deploying MCP servers, cloud-provider config</li><li>Embeddings and vector DBs, computer use, vision, streaming implementation</li><li>Prompt caching internals, token counting, model benchmarking</li></ul>`],
+ ["Exam facts",`<ul><li>60 questions, 120 min, multiple choice and multiple response (the stem says how many to select)</li><li>Scaled score, pass 720/1000. 4 scenarios drawn from 6. Score report gives % per domain</li><li>$125 · valid 12 months · retake waits 14 / 30 / 90 days · max 4 attempts in 12 months</li></ul>
+  <table><tr><th>Domain</th><th>%</th><th>~Q</th></tr><tr><td>D1 Agentic Architecture</td><td>27</td><td>16</td></tr><tr><td>D3 Claude Code</td><td>20</td><td>12</td></tr><tr><td>D4 Prompting &amp; Structured Output</td><td>20</td><td>12</td></tr><tr><td>D2 Tools &amp; MCP</td><td>18</td><td>11</td></tr><tr><td>D5 Context &amp; Reliability</td><td>15</td><td>9</td></tr></table>`],
+ ["stop_reason &amp; the agent loop",`<table><tr><th>Value</th><th>Do</th></tr><tr><td><code>tool_use</code></td><td>Run the tool, append tool_result, call again</td></tr><tr><td><code>end_turn</code></td><td>Finished: use the answer</td></tr><tr><td><code>max_tokens</code></td><td>Truncated: raise limit or continue</td></tr></table><p>Never parse natural language to end the loop; an iteration cap is only a safety net.</p>`],
+ ["Multi-agent (hub-and-spoke)",`<ul><li>Coordinator owns communication, decomposition and aggregation</li><li>Subagents have <b>isolated context</b>: pass everything explicitly in the prompt</li><li>Parallel = several Task calls in one response; coordinator needs <code>Task</code> in allowedTools</li><li>fork_session explores alternatives from one baseline; resume a named session when context is still valid</li></ul>`],
+ ["Enforcement vs guidance",`<ul><li>Prompts are probabilistic. Money, identity and compliance rules go in hooks or programmatic prerequisites</li><li>PreToolUse: intercept, block or redirect calls. PostToolUse: normalise results</li><li>Escalation payload: structured summary for the human</li></ul>`],
+ ["Tool design",`<ul><li>Description = main lever: purpose, inputs, examples, when NOT to use</li><li>4-5 tools per agent beats 18; scope by role</li><li><code>tool_choice</code>: auto (may answer in text), any (must call a tool), forced (one named tool)</li><li>Errors: errorCategory + isRetryable + message; failure is not an empty result</li><li>Grep contents · Glob file names · Read/Write whole · Edit targeted</li></ul>`],
+ ["Claude Code config",`<ul><li>CLAUDE.md: user (personal) / project (shared) / directory; <code>@import</code> for modularity</li><li><code>.claude/rules/</code> + YAML path globs: conditional conventions</li><li><code>.claude/commands/</code> shared via repo; skills = SKILL.md (context: fork, allowed-tools)</li><li>Plan mode: large, ambiguous, multi-file. Direct: small and clear</li><li><code>.mcp.json</code> project (with \${ENV}) vs <code>~/.claude.json</code> user</li><li>CI: <code>claude -p</code>, <code>--output-format json</code> + <code>--json-schema</code>; use an independent reviewer</li></ul>`],
+ ["Structured output &amp; batches",`<ul><li>tool_use + JSON schema: valid structure, not valid meaning</li><li>Nullable fields stop fabrication; enum with "other" + detail</li><li>Validation retry: send document + failed output + exact error. Cannot fix missing source data</li><li>Batch API: 50% cheaper, up to 24 h, no SLA, no multi-turn tools, custom_id. Sync for blocking work</li><li>Multi-pass: per-file passes + cross-file pass</li></ul>`],
+ ["Context &amp; reliability",`<ul><li>Keep a persistent case-facts block; summaries drop amounts and dates</li><li>Put key findings at the start or end (lost in the middle); trim tool output to relevant fields</li><li>Escalate: explicit human request, policy gap, no progress. Not: sentiment, self-confidence</li><li>Propagate structured errors with partial results and the failed query</li><li>Human review: stratified sampling by document type and field</li><li>Provenance: claim to source mapping, show conflicts with attribution and dates</li></ul>`],
+];
+const TRAPS=[
+ "Two options both work: pick the one <b>enforced in code or hooks</b>, not prompt wording.",
+ "Ending the agent loop by reading the model's text or after N iterations → use <code>stop_reason</code>.",
+ "Assuming subagents inherit the coordinator's context → they don't; pass it explicitly.",
+ "Giving one agent 18 tools 'just in case' → scope 4-5 per role.",
+ "Returning an empty list when a tool actually failed → structured error with errorCategory and isRetryable.",
+ "Putting a team convention in <code>~/.claude/CLAUDE.md</code> → personal; use the project file.",
+ "Committing an MCP token → use <code>${ENV_VAR}</code> in .mcp.json.",
+ "Retrying extraction when the value is not in the document → make the field nullable instead.",
+ "Batch API for a blocking workflow → no latency guarantee.",
+ "Trusting self-reported confidence or sentiment to escalate → honour explicit requests, escalate on policy gaps.",
+ "Choosing between conflicting sources silently → show both with attribution and date.",
+ "Reviewing code in the same session that wrote it → use an independent instance.",
+];
+const BLUEPRINT=`<pre>[Window tracker]──▶[SQLite log]──▶[Redaction layer]
+                       │
+                       ▼
+ [Coordinator agent] ──Task──▶ [Query subagent] (read-only MCP, stdio)
+        │                └────▶ [Insight subagent] (summary, structured JSON)
+        ▼
+ [Hooks: confirm writes · normalise results] ──▶ [UI + daily summary]</pre>
+<table><tr><th>Domain</th><th>App feature</th></tr>
+<tr><td>D1 Agentic Architecture</td><td>Coordinator + subagents, stop_reason loop, hooks, session resume</td></tr>
+<tr><td>D2 Tool Design &amp; MCP</td><td>Well-described tools, structured errors, .mcp.json</td></tr>
+<tr><td>D3 Claude Code</td><td>CLAUDE.md, .claude/rules, /review command, claude -p CI</td></tr>
+<tr><td>D4 Prompting &amp; Output</td><td>Criteria prompts, JSON schema output, validation retry, batch report</td></tr>
+<tr><td>D5 Context &amp; Reliability</td><td>Case-facts block, escalation rules, provenance in reports</td></tr></table>`;
+
+// ---------- DIAGNOSTIC + SCHEDULE ----------
+const DEFAULT_ORDER=["s1","s3","s4","s2","s5"];
+function ordered(){
+  const d=state.diag&&state.diag.steps_order;
+  const ord=(d&&d.length===5)?d:DEFAULT_ORDER;
+  return [...ord.map(id=>STEPS.find(s=>s.id===id)),STEPS.find(s=>s.id==="s6")];
+}
+const isWeak=(s,lid)=>!!(state.diag&&state.diag.weak_lessons&&state.diag.weak_lessons.includes(lid));
+function diagHTML(){
+  const d=state.diag;
+  let body;
+  if(!d){
+    body=`<p class="wknote">Do this before studying: 25 closed-book questions (30-35 min). It ranks the 5 domains by exam weight × what you missed and lists the lessons to read first. This plan then reorders itself.</p>
+    <div class="f"><button class="btn primary" id="diagGo">take the diagnostic</button><button class="btn" id="diagSync">I already took it: load result</button></div>`;
+  }else{
+    body=`<p class="wknote">Last diagnostic: <b>${esc(d.overall)}</b> on ${esc(d.date)}. Steps below are in your focus order.</p>
+    <table><tr><th>#</th><th>Domain</th><th>Score</th><th>Study time</th><th>Plan</th></tr>${[...d.domains].sort((a,b)=>b.focus-a.focus).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.domain)} ${esc(x.name)}</td><td>${x.right}/${x.total}</td><td>${x.share}%</td><td>${esc(x.level)}</td></tr>`).join("")}</table>
+    <div class="f"><button class="btn" id="diagGo">retake it</button><button class="btn" id="diagSync">refresh result</button></div>`;
+  }
+  return `<details class="sec" data-sec="diag" ${isOpen("diag",!d)?"open":""}><summary><span class="chip focus">START</span><span class="sname">Diagnostic<small>${d?"your focus order is set":"take this first"}</small></span><span class="chev"></span></summary><div class="secbody"><div class="ref"><div class="in" style="display:block">${body}</div></div></div></details>`;
+}
+function daysLeft(){
+  if(!state.examDate)return null;
+  const a=new Date(localDay()+"T00:00:00"),b=new Date(state.examDate+"T00:00:00");
+  return Math.round((b-a)/86400000);
+}
+function localDay(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`}
+function scheduleDays(){
+  const left=daysLeft();
+  if(left===null||left<0)return null;
+  const days=left+1; // today through exam day
+  const mockDays=days>=5?2:(days>=3?1:0);
+  const examDay=1;
+  const studyDays=Math.max(1,days-mockDays-examDay);
+  const q=[];
+  ordered().filter(s=>s.id!=="s6").forEach(s=>{
+    const ids=s.lessonIds.map((lid,i)=>({s,lid,i,id:sid(s,"s",i)})).filter(x=>!state.done[x.id]);
+    ids.sort((a,b)=>(isWeak(b.s,b.lid)-isWeak(a.s,a.lid)));
+    q.push(...ids);
+  });
+  const per=Math.max(1,Math.ceil(q.length/studyDays));
+  const out=[];
+  for(let d=0;d<studyDays;d++)out.push({label:d===0?"Today":"Day "+(d+1),items:q.slice(d*per,(d+1)*per)});
+  for(let m=0;m<mockDays;m++)out.push({label:m===0&&mockDays===2?"Mocks day 1":(mockDays===2?"Mocks day 2":"Mock day"),mock:true,items:[]});
+  out.push({label:"Exam day",exam:true,items:[]});
+  return {left,per,total:q.length,days:out,tooTight:per>7};
+}
+function weekHTML(){
+  const sc=scheduleDays();
+  let h=`<details class="sec" data-sec="week" ${isOpen("week",true)?"open":""}><summary><span class="chip focus">PLAN</span><span class="sname">Schedule<small>${sc?sc.left+" day"+(sc.left===1?"":"s")+" to the exam":"set your exam date"}</small></span><span class="chev"></span></summary><div class="secbody"><div class="ref"><div class="in" style="display:block">
+   <div class="f"><label class="mute">exam date <input type="date" id="examDate" value="${esc(state.examDate||"")}"></label></div>`;
+  if(!sc){h+=`<p class="wknote">Pick the date you booked. The plan spreads your unfinished lessons across the days left, weak lessons first, and keeps the last days for mock exams.</p>`}
+  else{
+    if(sc.tooTight)h+=`<div class="banner">That is about ${sc.per} lessons per day. Work the cheat sheet and quiz only for the lower-weight lessons (D5, D2), or move the exam date.</div>`;
+    h+=`<p class="wknote">${sc.total} unfinished lesson${sc.total===1?"":"s"} · about ${sc.per} per day · weak lessons first. Check them off in the steps below (they tick here too).</p>`;
+    sc.days.forEach(d=>{
+      h+=`<div class="wkday ${d.exam?"today":""}"><div class="wknote"><b>${d.label}</b>${d.mock?" · timed mock, closed book":""}${d.exam?" · no new material, flag hard ones and come back":""}</div>`;
+      d.items.forEach(x=>{const t=x.s.study[x.i][0];
+        h+=`<div class="task s ${state.done[x.id]?"done":""}"><input type="checkbox" data-id="${x.id}" ${state.done[x.id]?"checked":""}><label>${esc(t)}${isWeak(x.s,x.lid)?" ⚠":""}</label><button class="agentchip" data-agent="${x.s.id}" data-lesson="${x.lid}" title="Open the study agent on this lesson">✦ agent</button></div>`});
+      h+=`</div>`;
+    });
+  }
+  return diagHTML()+h+`</div></div></div></details>`;
+}
+function refreshWeek(){}
+async function loadDiag(manual){
+  try{
+    const r=await (await fetch(AGENT_BASE_DIAG+"/api/diagnostic/latest")).json();
+    if(r.taken){state.diag=r;save();render();if(manual)toast("Diagnostic result loaded. Your steps are reordered.")}
+    else if(manual)toast("No diagnostic result yet. Take it first.");
+  }catch(e){if(manual)toast(`The agent server isn't running. In your vault folder run <code>python scripts/agent_server.py</code>, then click again.`)}
+}
+async function openDiag(){
+  const w=window.open("about:blank","_blank");
+  try{await fetch(AGENT_BASE_DIAG+"/api/ping",{mode:"no-cors"});if(w)w.location.href=AGENT_BASE_DIAG+"/diagnostic"}
+  catch(e){if(w)w.close();toast(`The agent server isn't running. In your vault folder run <code>python scripts/agent_server.py</code>, then click again.`)}
+}
+document.addEventListener("click",e=>{
+  if(e.target.id==="diagGo"){openDiag()}
+  if(e.target.id==="diagSync"){loadDiag(true)}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="examDate"){state.examDate=e.target.value;save();render()}
+});
+window.addEventListener("focus",()=>{if(typeof state!=="undefined")loadDiag(false)});
+
+// ---------- STATE ----------
+const KEY="ccarf-plan-v1";
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+state.done=state.done||{};state.open=state.open||{};state.notes=state.notes||"";
+const sid=(s,k,i)=>`${s.id}-${k}${i}`;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+const studyIds=s=>s.study.map((_,i)=>sid(s,"s",i));
+const buildIds=s=>s.app.map((_,i)=>sid(s,"a",i));
+const allStudy=STEPS.flatMap(studyIds), allBuild=STEPS.flatMap(buildIds);
+const studyComplete=s=>studyIds(s).every(i=>state.done[i]);
+const nextStep=()=>ordered().find(s=>!studyComplete(s))||null;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const cnt=ids=>ids.filter(i=>state.done[i]).length;
+
+// ---------- MASCOT ----------
+function mascot(){
+  const rows=[[3,10],[2,11],[1,12],[1,12],[1,12],[1,12],[1,12],[2,11]];
+  let b=rows.map((r,y)=>`<rect class="body" x="${r[0]}" y="${y}" width="${r[1]-r[0]+1}" height="1"/>`).join("");
+  const tent=[[3,8],[6,8],[7,8],[10,8],[2,9],[5,9],[8,9],[11,9]].map(t=>`<rect class="tent" x="${t[0]}" y="${t[1]}" width="1" height="1"/>`).join("");
+  return `<svg viewBox="-1 -3 16 15" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${b}${tent}
+  <g class="eyes-open"><rect x="4" y="4" width="2" height="2"/><rect x="8" y="4" width="2" height="2"/></g>
+  <g class="eyes-closed"><rect x="4" y="5" width="2" height=".5"/><rect x="8" y="5" width="2" height=".5"/></g>
+  <text class="zzz" x="11" y="0">z</text></svg>`;
+}
+
+// ---------- RENDER ----------
+function taskHTML(id,t,kind){
+  return `<div class="task ${kind} ${state.done[id]?"done":""}"><input type="checkbox" id="${id}" data-id="${id}" ${state.done[id]?"checked":""}><label for="${id}">${esc(t[0])}${t[1]?`<small>${esc(t[1])}</small>`:""}</label></div>`;
+}
+function quizHTML(s){
+  if(!s.quiz.length)return"";
+  let h=`<details class="quiz"><summary>mini quiz · ${s.quiz.length} question${s.quiz.length>1?"s":""}</summary><div class="qwrap">`;
+  s.quiz.forEach((q,qi)=>{
+    h+=`<div class="q"><b>${qi+1}. ${esc(q.q)}</b>`;
+    q.o.forEach((o,oi)=>h+=`<button class="opt" data-q="${s.id}:${qi}:${oi}">${esc(o)}</button>`);
+    h+=`<div class="why" id="why-${s.id}-${qi}">${esc(q.w)}</div></div>`;
+  });
+  return h+`</div></details>`;
+}
+function isOpen(id,dflt){return state.open[id]===undefined?dflt:state.open[id]}
+
+function render(){
+  document.getElementById("inky").innerHTML=mascot();
+  const nx=nextStep();
+  let h=weekHTML();
+  ordered().forEach((s,n)=>{
+    const dflt=nx&&nx.id===s.id;
+    h+=`<details class="sec" id="sec-${s.id}" data-sec="${s.id}" ${isOpen(s.id,dflt)?"open":""}>
+      <summary><span class="chip">STEP ${n+1}</span><span class="sname">${s.name}<small>${s.codes} · ${s.weight}</small></span><button class="agentchip" data-agent="${s.id}" title="Open the study agent for this step">✦ agent</button><span class="cnt" id="cnt-${s.id}"></span><span class="chev"></span></summary>
+      <div class="secbody">
+        <div class="tip">${s.tip}</div>
+        <div class="pills"><span class="pill w">${s.weight}</span><span class="pill">${s.time}</span></div>
+        <div class="links">${s.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join("")}</div>
+        ${s.study.map((t,i)=>taskHTML(sid(s,"s",i),t,"s")).join("")}
+        ${s.app.length?`<div class="sub">BUILD · APP TRACK</div>${s.app.map((t,i)=>taskHTML(sid(s,"a",i),t,"b")).join("")}`:""}
+        ${quizHTML(s)}
+      </div></details>`;
+  });
+  h+=`<details class="sec" data-sec="cheat" ${isOpen("cheat",false)?"open":""}><summary><span class="chip ref">REF</span><span class="sname">Cheat Sheet &amp; Exam Traps<small>skim the night before</small></span><span class="chev"></span></summary>
+    <div class="secbody"><div class="ref">${CHEAT.map(c=>`<details><summary>${c[0]}</summary><div class="in">${c[1]}</div></details>`).join("")}
+    <details open><summary>Exam traps to recognize</summary><div class="in">${TRAPS.map(t=>`<div class="trap">${t}</div>`).join("")}</div></details>
+    <details><summary>My weak spots</summary><div class="in"><textarea id="notes" rows="6" placeholder="Paste misses and unsure topics here...">${esc(state.notes)}</textarea></div></details></div></div></details>`;
+  h+=`<details class="sec" data-sec="blueprint" ${isOpen("blueprint",false)?"open":""}><summary><span class="chip app">APP</span><span class="sname">App Blueprint<small>where each domain lands in the tracker</small></span><span class="chev"></span></summary><div class="secbody"><div class="ref"><div class="in">${BLUEPRINT}</div></div></div></details>`;
+  document.getElementById("view").innerHTML=h;
+  refresh();
+}
+
+function refresh(){
+  const nx=nextStep();
+  refreshWeek();
+  STEPS.forEach(s=>{
+    const ids=[...studyIds(s),...buildIds(s)];
+    document.getElementById("cnt-"+s.id).textContent=`${cnt(ids)}/${ids.length}`;
+    const el=document.getElementById("sec-"+s.id);
+    el.classList.toggle("complete",studyComplete(s));
+    el.classList.toggle("here",!!nx&&nx.id===s.id);
+  });
+  const ps=Math.round(cnt(allStudy)/allStudy.length*100), pb=Math.round(cnt(allBuild)/allBuild.length*100);
+  barS.style.width=ps+"%";pctS.textContent=ps+"%";
+  barB.style.width=pb+"%";pctB.textContent=pb+"%";
+  const nxIdx=nx?ordered().indexOf(nx)+1:0;
+  nextline.innerHTML=nx?`next up → <b>step ${nxIdx} · ${nx.name}</b> (${nx.codes})`:`all study steps complete. <b>go pass that exam.</b>`;
+  const inky=document.getElementById("inky");
+  inky.classList.toggle("asleep",pb===0);inky.classList.toggle("awake",pb>0);
+  mood.textContent=pb===0?"Inky is asleep. Check a build box to wake her up.":pb<34?"Inky is awake. Keep building.":pb<67?"Inky is warming up. Nice progress.":pb<100?"Inky is on a roll.":"Inky is thrilled. Ship it, then go pass that exam.";
+}
+
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-q]");
+  if(o){
+    const [id,qi,oi]=o.dataset.q.split(":");
+    const q=STEPS.find(s=>s.id===id).quiz[qi];
+    o.parentElement.querySelectorAll(".opt").forEach((b,i)=>{b.classList.remove("good","bad");if(i==q.a)b.classList.add("good")});
+    if(+oi!==q.a)o.classList.add("bad");
+    document.getElementById(`why-${id}-${qi}`).style.display="block";
+  }
+});
+document.addEventListener("change",e=>{
+  const id=e.target.dataset&&e.target.dataset.id;
+  if(id){state.done[id]=e.target.checked;save();e.target.closest(".task").classList.toggle("done",e.target.checked);refresh();if(e.target.closest("[data-sec=week]")||document.querySelector("[data-sec=week]"))render()}
+});
+document.addEventListener("toggle",e=>{
+  const sec=e.target.dataset&&e.target.dataset.sec;
+  if(sec){state.open[sec]=e.target.open;save()}
+},true);
+document.addEventListener("input",e=>{if(e.target.id==="notes"){state.notes=e.target.value;save()}});
+document.getElementById("reset").onclick=()=>{if(confirm("Clear all progress and notes? Your diagnostic result is kept on the server.")){localStorage.removeItem(KEY);location.reload()}};
+const barS=document.getElementById("barS"),barB=document.getElementById("barB"),pctS=document.getElementById("pctS"),pctB=document.getElementById("pctB"),nextline=document.getElementById("nextline"),mood=document.getElementById("mood");
+// ---------- FOCUS + OBSIDIAN ----------
+state.pomo=state.pomo||[];state.caps=state.caps||[];
+const DOM={s1:"D1",s2:"D2",s3:"D3",s4:"D4",s5:"D5",s6:"Mocks"};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const dkey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hhmm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const clean=s=>String(s||"").replace(/[\[\]\r\n]+/g," ").trim();
+
+// timer
+const T={phase:"focus",running:false,endAt:0,remain:25*60000,total:25*60000,startedAt:null,ints:0,iv:null,pending:null};
+const fMin=()=>Math.max(1,Math.min(120,+$("pFocusMin").value||25));
+const bMin=()=>Math.max(1,Math.min(60,+$("pBreakMin").value||5));
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/60))}:${pad(s%60)}`}
+function drawClock(){
+  const left=T.running?T.endAt-Date.now():T.remain;
+  $("clock").textContent=fmt(left);
+  $("clock").classList.toggle("break",T.phase==="break");
+  $("phase").classList.toggle("break",T.phase==="break");
+  $("phase").textContent=T.phase==="focus"?(T.running?"FOCUS · running":T.startedAt?"FOCUS · paused":"FOCUS"):(T.running?"BREAK · running":"BREAK");
+  document.title=(T.running?fmt(left)+" · ":"")+"CCAR-F Study Plan";
+}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch(e){}}
+function stopIv(){T.running=false;clearInterval(T.iv)}
+function resetFocus(){stopIv();T.phase="focus";T.total=fMin()*60000;T.remain=T.total;T.startedAt=null;T.ints=0;$("pIntN").textContent=0;drawClock()}
+function startT(){
+  if(T.running)return;
+  if(T.phase==="focus"&&!T.startedAt){T.startedAt=new Date();T.ints=0;$("pIntN").textContent=0;hideRate()}
+  T.endAt=Date.now()+T.remain;T.running=true;clearInterval(T.iv);T.iv=setInterval(tick,250);drawClock();
+}
+function pauseT(){if(!T.running)return;T.remain=T.endAt-Date.now();stopIv();drawClock()}
+function tick(){
+  if(!T.running)return;
+  if(Date.now()>=T.endAt){
+    beep();
+    if(T.phase==="focus"){
+      logSession(Math.round(T.total/60000));
+      stopIv();T.phase="break";T.total=bMin()*60000;T.remain=T.total;T.startedAt=null;startT();
+    }else{resetFocus()}
+  }
+  drawClock();
+}
+function elapsedMin(){const left=T.running?T.endAt-Date.now():T.remain;return Math.round((T.total-left)/60000)}
+function finishEarly(){
+  if(T.phase==="break"){resetFocus();return}
+  if(!T.startedAt){return}
+  const m=elapsedMin();
+  if(m>=1)logSession(m);
+  resetFocus();
+}
+function logSession(minutes){
+  const st=T.startedAt||new Date();
+  const rec={date:dkey(st),start:hhmm(st),minutes,kind:$("pKind").value,step:$("pStep").value,domain:DOM[$("pStep").value]||"?",topic:clean($("pTopic").value),interrupts:T.ints,focus:null};
+  state.pomo.push(rec);T.pending=rec;save();showRate();renderToday();queueSync();
+}
+function showRate(){$("rate").style.display="flex"}
+function hideRate(){$("rate").style.display="none";T.pending=null}
+
+// capture
+function addCapture(){
+  const text=clean($("cText").value);if(!text)return;
+  const step=$("pStep").value;
+  state.caps.push({date:dkey(),kind:$("cKind").value,step,domain:DOM[step]||"?",text});
+  $("cText").value="";save();renderToday();queueSync();
+}
+
+// markdown
+function dayMd(date){
+  const ss=state.pomo.filter(p=>p.date===date),cs=state.caps.filter(c=>c.date===date);
+  const total=ss.reduce((a,p)=>a+p.minutes,0);
+  let m=`---\ntype: daily-log\ndate: ${date}\nsessions: ${ss.length}\nfocus_minutes: ${total}\ntags: [ccarf, daily-log]\n---\n<!-- Generated by the tracker. Edits are overwritten; put your own notes in Notes/. -->\n# Daily Log — ${date}\n\n## Pomodoros\n`;
+  ss.forEach(p=>{m+=`- [start:: ${p.start}] [minutes:: ${p.minutes}] [exam:: ccar-f] [kind:: ${p.kind}] [step:: ${p.step}] [domain:: ${p.domain}] [topic:: ${p.topic||"-"}] [focus:: ${p.focus||"-"}] [interrupts:: ${p.interrupts}]\n`});
+  m+=`\n## Notes & resources\n`;
+  cs.forEach(c=>{m+=`- [exam:: ccar-f] [capture:: ${c.kind}] [step:: ${c.step}] [domain:: ${c.domain}] ${c.text}${c.kind==="weak"?" #weak":c.kind==="resource"?" #resource":""}\n`});
+  return m;
+}
+function planMd(){
+  const ps=Math.round(cnt(allStudy)/allStudy.length*100),pb=Math.round(cnt(allBuild)/allBuild.length*100);
+  let m=`---\ntype: study-plan\nupdated: ${dkey()}\nstudy_progress: ${ps}\nbuild_progress: ${pb}\ntags: [ccarf, study-plan]\n---\n<!-- Generated by the tracker. Edits are overwritten; put your own notes in Notes/. -->\n# CCAR-F Study Plan\n\nStudy ${ps}% · Build ${pb}%\n`;
+  ordered().forEach((s,n)=>{
+    m+=`\n## Step ${n+1} · ${s.name} (${s.codes})\n*${s.weight} · ${s.time}*\n\n${s.links.map(l=>`[${l[0]}](${l[1]})`).join(" · ")}\n\n`;
+    s.study.forEach((t,i)=>{m+=`- [${state.done[sid(s,"s",i)]?"x":" "}] ${t[0]}\n`+(t[1]?`  - ${t[1]}\n`:"")});
+    if(s.app.length){m+=`\n**Build**\n\n`;s.app.forEach((t,i)=>{m+=`- [${state.done[sid(s,"a",i)]?"x":" "}] ${t[0]}\n`})}
+  });
+  return m;
+}
+function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/markdown"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+// vault (File System Access API: Chrome/Edge)
+let vault=null,syncTimer=null;
+const vs=(msg,cls="")=>{$("vStatus").textContent=msg;$("vStatus").className="vstatus "+cls};
+async function writeFile(path,text){
+  const parts=path.split("/");let dir=vault;
+  for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p,{create:true});
+  const fh=await dir.getFileHandle(parts[parts.length-1],{create:true});
+  const w=await fh.createWritable();await w.write(text);await w.close();
+}
+async function readFile(path){
+  try{
+    const parts=path.split("/");let dir=vault;
+    for(const p of parts.slice(0,-1))dir=await dir.getDirectoryHandle(p);
+    return await (await (await dir.getFileHandle(parts[parts.length-1])).getFile()).text();
+  }catch(e){return null}
+}
+const entryCount=t=>(t.match(/\[(minutes|capture)::/g)||[]).length;
+function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncVault,500)}
+async function syncVault(){
+  if(!vault)return;
+  try{
+    const days=[...new Set([...state.pomo.map(p=>p.date),...state.caps.map(c=>c.date)])];
+    const kept=[];
+    for(const d of days){
+      const md=dayMd(d),path=`Daily Logs/${d}.md`,old=await readFile(path);
+      if(old!==null&&entryCount(old)>entryCount(md)){kept.push(d);continue}
+      if(old!==md)await writeFile(path,md);
+    }
+    await writeFile("Study Plan.md",planMd());
+    vs(`Synced to vault at ${hhmm(new Date())}.`+(kept.length?` Kept existing logs with more entries: ${kept.join(", ")}.`:""),"ok");
+  }catch(e){vs("Vault write failed: "+e.message,"err")}
+}
+async function connectVault(){
+  try{vault=await window.showDirectoryPicker({id:"ccarf-vault",mode:"readwrite"});vs("Connected to folder “"+vault.name+"”. Syncing…","ok");await syncVault()}
+  catch(e){if(e.name!=="AbortError")vs("Could not connect: "+e.message,"err")}
+}
+
+// today lists
+function renderToday(){
+  const d=dkey(),ss=state.pomo.filter(p=>p.date===d),cs=state.caps.filter(c=>c.date===d);
+  const mins=ss.reduce((a,p)=>a+p.minutes,0);
+  $("todaycnt").textContent=ss.length?`${ss.length}🍅 · ${mins}m`:"today: 0";
+  $("todayList").innerHTML=ss.length?ss.slice().reverse().map(p=>`<li><b>${p.start}</b> · ${p.minutes}m · ${p.kind} · ${p.domain}${p.topic&&p.topic!=="-"?" · "+esc(p.topic):""}${p.focus?" · focus "+p.focus:""}${p.interrupts?" · "+p.interrupts+" int":""}</li>`).join(""):`<li>No sessions yet today.</li>`;
+  $("capList").innerHTML=cs.length?cs.slice().reverse().map(c=>`<li><b>${c.kind}</b> · ${c.domain} · ${esc(c.text)}</li>`).join(""):`<li>Nothing captured yet today.</li>`;
+}
+
+// wiring
+function initFocus(){
+  $("pStep").innerHTML=ordered().map((s,n)=>`<option value="${s.id}">${n+1} · ${s.name}</option>`).join("");
+  const nx=nextStep();$("pStep").value=nx?nx.id:"s6";
+  $("focusPanel").open=isOpen("focusPanel",true);
+  $("pStart").onclick=startT;$("pPause").onclick=pauseT;$("pFinish").onclick=finishEarly;
+  $("pDiscard").onclick=()=>{if(!T.startedAt||confirm("Discard this session without logging it?"))resetFocus()};
+  $("pInt").onclick=()=>{if(T.phase==="focus"&&T.startedAt){T.ints++;$("pIntN").textContent=T.ints}};
+  $("pFocusMin").onchange=()=>{if(!T.running&&!T.startedAt&&T.phase==="focus")resetFocus()};
+  $("rate").addEventListener("click",e=>{
+    const b=e.target.closest("[data-rate]");if(!b)return;
+    if(T.pending){const r=+b.dataset.rate;T.pending.focus=r||null;save();renderToday();queueSync()}
+    hideRate();
+  });
+  $("cAdd").onclick=addCapture;
+  $("cText").addEventListener("keydown",e=>{if(e.key==="Enter")addCapture()});
+  $("dlDay").onclick=()=>dl(dkey()+".md",dayMd(dkey()));
+  $("dlPlan").onclick=()=>dl("Study Plan.md",planMd());
+  if(window.showDirectoryPicker){$("vConnect").onclick=connectVault}
+  else{$("vConnect").style.display="none";vs("This browser can't write to folders directly. Use the download buttons and drop the files into the vault (Daily Logs/ for the log).")}
+  document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.id)queueSync()});
+  window.addEventListener("beforeunload",e=>{if(T.running){e.preventDefault();e.returnValue=""}});
+  renderToday();drawClock();
+}
+
+// ---------- STUDY AGENT ----------
+const AGENT_BASE="http://localhost:8765"; // change if you start the server with --port
+let toastTimer=null;
+function toast(html){const t=$("toast");t.innerHTML=html;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",9000)}
+async function openAgent(stepId,lesson){
+  const w=window.open("about:blank","_blank"); // opened inside the click so popup blockers allow it
+  try{
+    await fetch(`${AGENT_BASE}/api/ping`,{mode:"no-cors"});
+    if(w)w.location.href=`${AGENT_BASE}/agent?step=${encodeURIComponent(stepId)}${lesson?"&lesson="+encodeURIComponent(lesson):""}`;
+  }catch(e){
+    if(w)w.close();
+    toast(`The agent server isn't running. In your vault folder run <code>python scripts/agent_server.py</code>, then click again.`);
+  }
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-agent]");
+  if(b){e.preventDefault();e.stopPropagation();openAgent(b.dataset.agent,b.dataset.lesson)}
+},true);
+
+render();
+initFocus();
+loadDiag(false);
+</script>
+</body>
+</html>

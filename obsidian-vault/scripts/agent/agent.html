@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0d16;--win:#1a1726;--win2:#201c2f;--line:#2e2943;--ink:#e9e6f4;--mute:#8d88a6;--purple:#a78bfa;--teal:#5eead4;--yellow:#fbbf24;--red:#f87171;
+--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.55;padding:28px 14px 80px;
+background:radial-gradient(900px 500px at 20% -10%,#2a1f4a55,transparent),radial-gradient(800px 500px at 100% 10%,#0f3a3a40,transparent),var(--bg)}
+.window{max-width:900px;margin:0 auto;background:var(--win);border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 80px #0009}
+.titlebar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);color:var(--mute);font-size:.9rem;border-radius:14px 14px 0 0;background:#1d1a2b}
+.dot{width:13px;height:13px;border-radius:50%}.dot.p{background:var(--purple)}.dot.t{background:var(--teal)}.dot.y{background:var(--yellow)}
+.titlebar .t{margin-left:10px;flex:1}
+.titlebar button{margin-left:auto}
+.content{padding:26px 28px 30px}
+.hero{display:flex;gap:22px;align-items:center;margin-bottom:18px}
+.mascot{flex:none;width:84px;height:84px}
+.mascot svg{width:100%;height:100%;overflow:visible}
+.mascot.busy svg{animation:bob 1s ease-in-out infinite}
+.mascot .body{fill:var(--purple)}.mascot .tent{fill:var(--purple);opacity:.5}.mascot .eye{fill:#1a1726}
+.mascot.idle .body{opacity:.55}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero h1{margin:0 0 4px;font:700 1.4rem var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.hero p{margin:0;color:var(--mute)}.mood{color:var(--teal);margin-top:6px!important}
+.card{background:var(--win2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.card h2{margin:0 0 10px;font:600 .74rem var(--mono);letter-spacing:.14em;color:var(--purple);text-transform:uppercase}
+label.l{display:block;color:var(--mute);font-size:.76rem;margin:12px 0 5px;letter-spacing:.04em}
+textarea,input[type=text],select{width:100%;background:#13111c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:.84rem}
+textarea{resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--purple)}
+select{width:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.btn{background:#17141f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:inherit;font-size:.82rem;cursor:pointer}
+.btn:hover{border-color:var(--purple)}
+.btn.primary{background:var(--teal);color:#0d1d1a;border-color:var(--teal);font-weight:700}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn[disabled]{opacity:.5;cursor:wait}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:.74rem;padding:4px 10px;border-radius:99px;border:1px solid #1f4a45;color:var(--teal);background:none;cursor:pointer;font-family:inherit}
+.chip.sj{border-color:#4a3d86;color:var(--purple);text-decoration:none}
+.chip:hover{background:#12302d}
+.banner{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:.84rem}
+.banner.err{background:#341a1e;border:1px solid #6b2a33;color:#ffb4b4}
+.banner.warn{background:#2b2412;border:1px solid #5a4a1a;color:var(--yellow)}
+.banner.ok{background:#12302d;border:1px solid #1f4a45;color:var(--teal)}
+.busy{display:none;align-items:center;gap:12px;color:var(--yellow);margin-top:12px}
+.spin{width:16px;height:16px;border:2px solid #5a4a1a;border-top-color:var(--yellow);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:6px;margin:20px 0 4px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:10px 16px;font:inherit;font-size:.86rem;cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+ul.clean{margin:6px 0;padding-left:20px}ul.clean li{margin:6px 0}
+ol.clean{margin:6px 0;padding-left:22px}ol.clean li{margin:7px 0}
+ol.clean small{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:.8rem;margin:8px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--purple);font-weight:500;background:#1d1a2b}
+code{background:#2a2640;color:var(--teal);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:#13111c;border:1px solid var(--line);padding:12px;border-radius:8px;overflow:auto;font-size:.76rem;white-space:pre-wrap}
+.note{color:var(--mute);font-size:.78rem}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;color:var(--mute);font-size:.78rem;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.track{height:8px;border-radius:99px;background:#13111c;border:1px solid var(--line);overflow:hidden;margin-bottom:16px}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#7c5cf0,var(--purple));width:0;transition:width .3s}
+.stem{font:500 1.05rem var(--sans);line-height:1.5;margin:6px 0 14px}
+.opt{display:flex;gap:12px;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:1px solid var(--line);background:#17141f;color:var(--ink);border-radius:10px;cursor:pointer;font:inherit;font-size:.86rem;line-height:1.5}
+.opt:hover:not([disabled]){border-color:var(--purple);background:#1d1a2b}
+.opt b{flex:none;width:22px;height:22px;border-radius:6px;background:#2a2640;color:#b9b3d4;display:grid;place-items:center;font-size:.76rem}
+.opt[disabled]{cursor:default}
+.opt.sel{border-color:var(--yellow);background:#2b2412}.opt.sel b{background:var(--yellow);color:#2a1d00}
+.opt.good{border-color:var(--teal);background:#12302d}.opt.good b{background:var(--teal);color:#0d1d1a}
+.opt.bad{border-color:var(--red);background:#341a1e}.opt.bad b{background:var(--red);color:#2a0d10}
+.fb{border-radius:10px;padding:14px 16px;margin:14px 0}
+.fb.good{background:#12302d;border:1px solid #1f4a45}.fb.bad{background:#341a1e;border:1px solid #6b2a33}
+.fb .v{font:600 1rem var(--sans);margin-bottom:6px}.fb.good .v{color:var(--teal)}.fb.bad .v{color:var(--red)}
+.score{font:700 2.4rem var(--mono)}
+.miss{border-top:1px solid var(--line);padding:10px 0;font-size:.82rem}
+.miss b{color:var(--red);font-weight:500}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:12px;margin:14px 0;max-height:520px;overflow:auto}
+.msg{padding:12px 14px;border-radius:10px;font-size:.85rem;max-width:92%}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul{margin:6px 0;padding-left:18px}
+.msg.user{align-self:flex-end;background:#2a2640;border:1px solid #3a3558}
+.msg.bot{align-self:flex-start;background:#13111c;border:1px solid var(--line)}
+details.brief{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:var(--win2)}
+details.brief summary{cursor:pointer;padding:12px 14px;color:var(--yellow);font-size:.8rem;letter-spacing:.06em}
+details.brief pre{margin:0 14px 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:2px 0 6px}
+.seg button{background:#17141f;color:var(--mute);border:0;padding:8px 14px;font:inherit;font-size:.8rem;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:#12302d;color:var(--teal)}
+a.btn{text-decoration:none;display:inline-block}
+.lessons{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#17141f;border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.lrow:hover{border-color:var(--purple)}
+.lrow[aria-current=true]{border-color:var(--teal);background:#12302d}
+.lrow .ix{flex:none;min-width:30px;height:26px;padding:0 6px;border-radius:7px;background:#2a2640;display:grid;place-items:center;font-size:.72rem;color:#b9b3d4}
+.lrow .st{margin-left:auto;font-size:.74rem;color:var(--mute);white-space:nowrap}
+.lrow .st.ok{color:var(--teal)}.lrow .st.mid{color:var(--yellow)}
+.src{border:1px solid var(--line);border-radius:10px;padding:2px 14px 14px;margin-top:12px;background:#17141f}
+.src h3{margin:12px 0 0;font:600 .8rem var(--mono);color:var(--teal)}
+details.pw summary{cursor:pointer;color:var(--mute);font-size:.76rem;margin-top:8px}
+.rmd h3.rh{font:600 1rem var(--sans);color:var(--purple);margin:20px 0 6px}
+.rmd h4.rh,.rmd h5.rh{font:600 .9rem var(--sans);color:var(--teal);margin:14px 0 4px}
+.rmd p{margin:8px 0}
+.rmd table{display:block;overflow:auto}
+pre.mermaid{background:#13111c;text-align:center;white-space:pre}
+[hidden]{display:none!important}
+@media (max-width:620px){.content{padding:18px 14px}.hero{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><span class="dot p"></span><span class="dot t"></span><span class="dot y"></span><span class="t" id="tbTitle">inky@tracker — agent</span><button class="btn" id="closeTab">close tab</button></div>
+  <div class="content">
+    <div class="hero">
+      <div class="mascot idle" id="inky"></div>
+      <div><h1 id="title">Study agent</h1><p id="subtitle">Loading…</p><p class="mood" id="mood"></p></div>
+    </div>
+
+    <div id="banner"></div>
+
+    <div class="card" id="lessonCard">
+      <h2>1 · Pick a lesson</h2>
+      <div class="seg" id="modeSeg" role="group" aria-label="Mode"><button data-mode="nb" aria-pressed="true">▣ NotebookLM · free</button><button data-mode="chat" aria-pressed="false">✦ Claude chat</button><button data-mode="api" aria-pressed="false">API key</button></div>
+      <p class="note" id="modeNote" style="margin:0 0 4px"></p>
+      <div class="lessons" id="lessons"></div>
+    </div>
+
+    <div class="card" id="inputCard" hidden>
+      <h2 id="inTitle">2 · Add the content</h2>
+      <div class="src">
+        <h3>Source 1 · aicertguides</h3>
+        <label class="l" for="urls">Lesson link (read automatically)</label>
+        <input type="text" id="urls" placeholder="https://aicertguides.com/learn/…">
+        <details class="pw" id="pasteWrap"><summary>or paste the lesson text yourself</summary><textarea id="paste" rows="4" placeholder="Paste the aicertguides lesson text here…"></textarea></details>
+      </div>
+      <div class="src">
+        <h3>Source 2 · optional second source</h3>
+        <label class="l" for="sjpaste">Optional: paste notes from any second source (Anthropic docs page, your own notes, a video transcript).</label>
+        <textarea id="sjpaste" rows="6" placeholder="Paste extra material here (optional)…"></textarea>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="row">
+        <span class="note">output</span><select id="depth" title="Cheat sheet: only what to remember, since you have read the lesson. Full resume: everything in the lesson."><option value="short" selected>Cheat sheet (short)</option><option value="full">Full resume</option></select><span class="note">questions</span>
+        <select id="n"><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option></select>
+        <button class="btn primary" id="go">Generate summary + quiz</button>
+        <button class="btn" id="reopen" hidden>Reopen last result</button>
+        <select id="past" aria-label="Previous sessions" hidden></select>
+      </div>
+      <div class="busy" id="busy"><span class="spin"></span><span id="busyMsg">working…</span><span id="busyTime"></span></div>
+    </div>
+
+    <div id="chatFlow" hidden></div>
+
+    <div id="result" hidden>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="summary" aria-selected="true">Summary</button>
+        <button class="tab" role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+        <button class="tab" role="tab" data-tab="ask" aria-selected="false">Ask the agent</button>
+      </div>
+      <div id="tab-summary"></div>
+      <div id="tab-quiz" hidden></div>
+      <div id="tab-ask" hidden>
+        <div class="card">
+          <h2>Ask about this course</h2>
+          <div class="chips" id="sugg"></div>
+          <div class="chat" id="chat"></div>
+          <div class="row" style="margin-top:0"><input type="text" id="askIn" placeholder="Ask anything about the material…" style="flex:1;min-width:200px"><button class="btn primary" id="askGo">Ask</button></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="brief" id="brief"><summary>What this agent already knows (exam brief)</summary><pre id="briefText">Loading…</pre></details>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const step=new URLSearchParams(location.search).get("step")||"s3";
+let META=null,S=null,quiz=null,chat=[],busyTimer=null,chatMode=false,nbMode=true,cur=null;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const L="ABCDEF";
+const asArr=v=>Array.isArray(v)?[...v].sort((a,b)=>a-b):[v];
+const ca=q=>Array.isArray(q.answers)&&q.answers.length?asArr(q.answers):[q.answer];
+const isOk=(q,v)=>v!==undefined&&JSON.stringify(asArr(v))===JSON.stringify(ca(q));
+const fmt=idx=>asArr(idx).map(i=>L[i]).join(", ");
+
+function md(s){
+  const lines=esc(s).split("\n");let out="",list=false;
+  for(const raw of lines){
+    const l=raw.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+    const m=l.match(/^\s*[-*] (.*)$/);
+    if(m){if(!list){out+="<ul>";list=true}out+=`<li>${m[1]}</li>`}
+    else{if(list){out+="</ul>";list=false}if(l.trim())out+=`<p>${l}</p>`}
+  }
+  return out+(list?"</ul>":"");
+}
+async function api(path,body){
+  const opt=body?{method:"POST",headers:{"Content-Type":"application/json","X-Agent":"1"},body:JSON.stringify(body)}:{};
+  const r=await fetch(path,opt);let j;
+  try{j=await r.json()}catch(e){j={error:"Unexpected response from the server."}}
+  if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+  return j;
+}
+function mascot(){
+  const rows=[[3,10],[2,11],[1,12],[1,12],[1,12],[1,12],[1,12],[2,11]];
+  const b=rows.map((r,y)=>`<rect class="body" x="${r[0]}" y="${y}" width="${r[1]-r[0]+1}" height="1"/>`).join("");
+  const t=[[3,8],[6,8],[7,8],[10,8],[2,9],[5,9],[8,9],[11,9]].map(p=>`<rect class="tent" x="${p[0]}" y="${p[1]}" width="1" height="1"/>`).join("");
+  return `<svg viewBox="-1 -1 16 12" shape-rendering="crispEdges">${b}${t}<rect class="eye" x="4" y="4" width="2" height="2"/><rect class="eye" x="8" y="4" width="2" height="2"/></svg>`;
+}
+function mood(t,busy){$("mood").textContent=t;$("inky").classList.toggle("busy",!!busy);$("inky").classList.toggle("idle",!busy&&!S)}
+function banner(kind,html){$("banner").innerHTML=html?`<div class="banner ${kind}">${html}</div>`:""}
+function setBusy(on,msg){
+  $("go").disabled=on;$("busy").style.display=on?"flex":"none";$("busyMsg").textContent=msg||"";
+  clearInterval(busyTimer);
+  if(on){const t0=Date.now();$("busyTime").textContent="0s";busyTimer=setInterval(()=>$("busyTime").textContent=Math.round((Date.now()-t0)/1000)+"s",500)}
+}
+
+function copyText(t){
+  const fallback=()=>{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(fallback);
+  fallback();return Promise.resolve();
+}
+function setMode(m,save){
+  chatMode=m==="chat";nbMode=m==="nb";
+  if(save){try{localStorage.setItem("ccarf-agent-mode",m)}catch(e){}}
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
+  $("go").textContent=nbMode?"Build the NotebookLM kit":chatMode?"Build the prompt":"Generate summary + quiz";
+  $("modeNote").textContent=nbMode
+    ?"Free. The page turns the lesson into one file plus ready-made prompts. NotebookLM (Google) writes the resume, choosing bullets, tables or diagrams to fit each part, and the practice questions. Paste both back here for the interactive quiz."
+    :chatMode
+    ?"Free. The page writes a prompt, you run it in your own Claude chat (claude.ai), then paste the reply back here to get the summary and quiz. No API key."
+    :"Calls the Claude API with your ANTHROPIC_API_KEY. Pay-as-you-go credits, separate from a chat subscription.";
+  const st=META&&META.status;
+  if(st){
+    if(st.mock)banner("warn","Mock mode: answers are canned. Restart without <code>--mock</code> for real ones.");
+    else if(m==="api"&&!st.key)banner("err","No <code>ANTHROPIC_API_KEY</code> found. Switch to <b>NotebookLM</b> or <b>Claude chat</b> above (both free), or add a key to <code>scripts/.env</code> and restart the server.");
+    else banner("","");
+  }
+}
+function inl(t){return t.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g,"$1<i>$2</i>")}
+function mdFull(src){
+  const lines=String(src).replace(/\r/g,"").split("\n");let out="",i=0,list=null;
+  const close=()=>{if(list){out+=`</${list}>`;list=null}};
+  while(i<lines.length){
+    const raw=lines[i];
+    const f=raw.match(/^\s*```(\w*)/);
+    if(f){close();const buf=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i])){buf.push(lines[i]);i++}i++;
+      out+=f[1]==="mermaid"?`<pre class="mermaid">${esc(buf.join("\n"))}</pre>`:`<pre>${esc(buf.join("\n"))}</pre>`;continue}
+    if(/^\s*\|.*\|\s*$/.test(raw)&&i+1<lines.length&&/^\s*\|?\s*:?-{2,}/.test(lines[i+1])){
+      close();const cells=l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>inl(esc(c.trim())));
+      const head=cells(raw);i+=2;const rows=[];
+      while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i])){rows.push(cells(lines[i]));i++}
+      out+=`<table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;continue}
+    const h=raw.match(/^(#{1,4})\s+(.*)$/);
+    if(h){close();const lv=Math.min(5,h[1].length+2);out+=`<h${lv} class="rh">${inl(esc(h[2]))}</h${lv}>`;i++;continue}
+    const ul=raw.match(/^(\s*)[-*\u2022]\s+(.*)$/),ol=raw.match(/^(\s*)\d+[.)]\s+(.*)$/);
+    if(ul||ol){const tag=ul?"ul":"ol";if(list!==tag){close();out+=`<${tag} class="clean">`;list=tag}
+      const m=ul||ol;const ind=Math.min(3,Math.floor(m[1].length/2));out+=`<li style="margin-left:${ind*18}px">${inl(esc(m[2]))}</li>`;i++;continue}
+    close();if(raw.trim())out+=`<p>${inl(esc(raw))}</p>`;i++;
+  }
+  close();return out;
+}
+function runMermaid(root){
+  const nodes=[...root.querySelectorAll("pre.mermaid")];if(!nodes.length)return;
+  const go=()=>{try{window.mermaid.initialize({startOnLoad:false,theme:"dark",securityLevel:"strict"});window.mermaid.run({nodes,suppressErrors:true})}catch(e){}};
+  if(window.mermaid)return go();
+  const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js";sc.onload=go;document.head.appendChild(sc);
+}
+function nbMore(target,prompt){
+  target.hidden=false;
+  target.innerHTML=`<div class="card"><h2>New questions from NotebookLM</h2>
+  <div class="row" style="margin-top:0"><button class="btn primary" data-act="copy">Copy quiz prompt</button><a class="btn" href="https://notebooklm.google.com" target="_blank" rel="noopener">Open NotebookLM ↗</a></div>
+  <p class="note">Run it in the same notebook, then paste the JSON reply.</p>
+  <textarea rows="5" data-role="quiz" placeholder="Paste NotebookLM's JSON reply…"></textarea>
+  <div class="row"><button class="btn primary" data-act="save">Add the questions</button></div><div data-role="msg"></div></div>`;
+  const q=r=>target.querySelector(`[data-role=${r}]`);
+  target.querySelector("[data-act=copy]").onclick=async e=>{await copyText(prompt);e.target.textContent="Copied ✓"};
+  target.querySelector("[data-act=save]").onclick=async e=>{
+    e.target.disabled=true;q("msg").innerHTML="";
+    try{const j=await api("/api/nbsave",{id:S.id,quiz:q("quiz").value});
+      if(!j.ok){q("msg").innerHTML=badReply(j);bindFix(q("msg"),j);return}
+      const before=S.data.questions.length;S.data.questions=j.session.data.questions;target.hidden=true;target.innerHTML="";
+      startQuiz(S.data.questions.map((_,i)=>i).slice(before));mood("New questions added and saved.")}
+    catch(err){q("msg").innerHTML=`<div class="banner err">${esc(err.message)}</div>`}
+    finally{e.target.disabled=false}
+  };
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function badReply(j){return `<div class="banner warn">The reply didn't pass the check:<ul class="clean">${j.problems.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>Copy the fix request, paste it into the same NotebookLM chat, then paste its new reply above.<div class="row"><button class="btn" data-act="fix">Copy fix request</button></div></div>`}
+function bindFix(box,j){const b=box.querySelector("[data-act=fix]");if(b)b.onclick=async ev=>{await copyText(j.fix);ev.target.textContent="Copied ✓"}}
+function nbPanel(target,o){
+  target.hidden=false;
+  target.innerHTML=`<div class="card"><h2>3 · Do it in NotebookLM</h2>
+  <ol class="clean">
+   <li><a class="btn" href="https://notebooklm.google.com" target="_blank" rel="noopener">Open NotebookLM ↗</a> and create a notebook. One notebook per lesson keeps the answers focused.</li>
+   <li><button class="btn primary" data-act="dl">Download the lesson source (.txt)</button><br><span class="note">${o.chars.toLocaleString()} characters, both sources merged and labelled. In NotebookLM use Add source and upload the file. A copy is also in your vault: ${esc(o.vault)}</span></li>
+   <li><button class="btn" data-copy="resume">Copy resume prompt</button> Paste it into the NotebookLM chat. It lists every topic first so you can see nothing was skipped, then picks bullets, tables or diagrams for each part.</li>
+   <li><button class="btn" data-copy="gap">Copy gap-check prompt</button> Send it right after the resume: it hunts for details the resume left out.</li>
+   <li><button class="btn" data-copy="quiz">Copy quiz prompt</button> Send it in the same notebook. It replies with JSON.</li>
+  </ol>
+  <details class="pw"><summary>Want visuals too?</summary><p class="note">NotebookLM's Studio panel can also make a Mind Map (how concepts connect), a Data Table (comparisons), an Infographic (a one-page cheat sheet) and slides from the same sources. Those stay in NotebookLM, and the menu labels may change.</p></details>
+  <label class="l">4 · Paste the resume (and the gap-check answer under it)</label><textarea rows="7" data-role="resume" placeholder="Paste NotebookLM's resume here…"></textarea>
+  <label class="l">5 · Paste the quiz JSON</label><textarea rows="5" data-role="quiz" placeholder="Paste NotebookLM's JSON reply here…"></textarea>
+  <div class="row"><button class="btn primary" data-act="save">Save and open</button><span class="note" data-role="state">Either box alone is fine; add the other later.</span></div>
+  <div data-role="msg"></div></div>`;
+  const q=r=>target.querySelector(`[data-role=${r}]`);
+  target.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const t=b.textContent;await copyText(o.prompts[b.dataset.copy]);b.textContent="Copied ✓";setTimeout(()=>b.textContent=t,2000)});
+  target.querySelector("[data-act=dl]").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([o.source],{type:"text/plain"}));a.download=o.name;document.body.appendChild(a);a.click();a.remove()};
+  target.querySelector("[data-act=save]").onclick=async e=>{
+    const btn=e.target;btn.disabled=true;q("msg").innerHTML="";q("state").textContent="saving…";
+    try{
+      const j=await api("/api/nbsave",{pid:o.pid,resume:q("resume").value,quiz:q("quiz").value});
+      if(!j.ok){q("msg").innerHTML=badReply(j);bindFix(q("msg"),j);q("state").textContent="";return}
+      target.hidden=true;target.innerHTML="";loadSession(j.session);
+    }catch(err){q("msg").innerHTML=`<div class="banner err">${esc(err.message)}</div>`;q("state").textContent=""}
+    finally{btn.disabled=false}
+  };
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function chatPanel(target,o){
+  target.hidden=false;
+  const head=o.kind==="more"?"New questions: run it in your Claude chat":"2 · Run it in your Claude chat";
+  target.innerHTML=`<div class="card"><h2>${head}</h2>
+  <ol class="clean"><li><button class="btn primary" data-act="copy">Copy prompt</button> <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></li>
+  <li>Start a new chat, paste the prompt and send it.</li>
+  <li>When the JSON reply is done, copy Claude's whole answer and paste it below.</li></ol>
+  <details><summary class="note" style="cursor:pointer">Preview the prompt (${o.prompt.length.toLocaleString()} characters)</summary><pre data-role="pv"></pre></details>
+  <label class="l">3 · Claude's reply</label><textarea rows="6" data-role="reply" placeholder="Paste Claude's reply here…"></textarea>
+  <div class="row"><button class="btn primary" data-act="import">Build the quiz</button><span class="note" data-role="state"></span></div>
+  <div data-role="msg"></div></div>`;
+  const q=r=>target.querySelector(`[data-role=${r}]`);
+  q("pv").textContent=o.prompt.length>4000?o.prompt.slice(0,4000)+"\n… (truncated in this preview; Copy prompt copies all of it)":o.prompt;
+  target.querySelector("[data-act=copy]").onclick=async e=>{await copyText(o.prompt);e.target.textContent="Copied ✓";setTimeout(()=>e.target.textContent="Copy prompt",2000)};
+  target.querySelector("[data-act=import]").onclick=async e=>{
+    const btn=e.target;btn.disabled=true;q("msg").innerHTML="";q("state").textContent="checking…";
+    try{
+      const j=await api("/api/import",{kind:o.kind,pid:o.pid,id:o.id,text:q("reply").value});
+      if(!j.ok){
+        q("msg").innerHTML=`<div class="banner warn">Claude's reply didn't pass the check:<ul class="clean">${j.problems.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>Copy the fix request, paste it into the same chat, then paste the new reply above.<div class="row"><button class="btn" data-act="fix">Copy fix request</button></div></div>`;
+        q("msg").querySelector("[data-act=fix]").onclick=async ev=>{await copyText(j.fix);ev.target.textContent="Copied ✓"};
+        q("state").textContent="";return;
+      }
+      if(o.kind==="more"){const before=S.data.questions.length;S.data.questions=j.questions;target.hidden=true;target.innerHTML="";startQuiz(j.questions.map((_,i)=>i).slice(before));mood(`${j.added} new questions added and saved.`)}
+      else{target.hidden=true;target.innerHTML="";loadSession(j.session)}
+    }catch(err){q("msg").innerHTML=`<div class="banner err">${esc(err.message)}</div>`;q("state").textContent=""}
+    finally{btn.disabled=false}
+  };
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function statusOf(l){
+  const ss=l.sessions||[];if(!ss.length)return{t:"not started",c:""};
+  const a=ss.find(x=>x.answered>0);
+  if(!a)return{t:"digest saved",c:"mid"};
+  const pct=a.correct/Math.max(1,a.questions);
+  return pct>=0.8?{t:`✓ ${a.correct}/${a.questions}`,c:"ok"}:{t:`${a.correct}/${a.questions} · retry`,c:"mid"};
+}
+function renderLessons(){
+  $("lessons").innerHTML=META.lessons.map((l,i)=>{const st=statusOf(l);const ix=l.id==="custom"?"+":l.id;
+    return `<button class="lrow" data-lesson="${esc(l.id)}" aria-current="${!!cur&&cur.id===l.id}"><span class="ix">${esc(ix)}</span><span>${esc(l.id==="custom"?l.title:l.title.replace(/^\S+ /,""))}</span><span class="st ${st.c}">${esc(st.t)}</span></button>`}).join("");
+}
+function selectLesson(id,scroll){
+  cur=META.lessons.find(l=>l.id===id)||null;if(!cur)return;
+  S=null;quiz=null;$("result").hidden=true;$("chatFlow").hidden=true;$("chatFlow").innerHTML="";
+  $("inputCard").hidden=false;
+  $("inTitle").textContent=cur.id==="custom"?"2 · Add the content":`2 · ${cur.title}: add the content`;
+  $("urls").value=cur.aic;$("paste").value="";$("sjpaste").value="";$("pasteWrap").open=false;
+  $("urls").placeholder=cur.id==="custom"?"Any course link (optional)":"https://aicertguides.com/learn/…";
+  $("n").value=cur.id==="custom"?"10":"5";
+  const chips=[];
+  if(cur.aic)chips.push(`<a class="chip sj" href="${esc(cur.aic)}" target="_blank" rel="noopener">open on aicertguides ↗</a>`);
+  if(META.sj)chips.push(`<a class="chip sj" href="${esc(META.sj)}" target="_blank" rel="noopener">open the Skilljar module ↗ (login)</a>`);
+  $("chips").innerHTML=chips.join("")+(cur.mock?`<span class="note" style="flex-basis:100%">Practice questions for this lesson: ${esc(cur.mock)} (answer key pp. 20-27). Better saved for Thursday's cold timed run.</span>`:"");
+  const last=(cur.sessions||[])[0];
+  $("reopen").hidden=!last;
+  if(last)$("reopen").textContent=`Reopen last result${last.answered?` (${last.correct}/${last.questions})`:""}`;
+  renderLessons();
+  mood(`${cur.title}: add the content, then generate.`);
+  if(scroll)$("inputCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function nextLesson(){
+  const id=(S&&S.lesson&&S.lesson.id)||(cur&&cur.id);const i=META.lessons.findIndex(l=>l.id===id);
+  const n=i>=0?META.lessons[i+1]:null;return n&&n.id!=="custom"?n:null;
+}
+function nextBtn(primary){
+  const n=nextLesson();return n?`<button class="btn${primary?" primary":""}" data-next="${esc(n.id)}">${primary?"Next lesson: ":"Skip to "}${esc(n.title)} →</button>`:"";
+}
+function recordProgress(correct,total){
+  if(!S||!S.lesson)return;const l=META.lessons.find(x=>x.id===S.lesson.id);if(!l)return;
+  l.sessions=[{id:S.id,created:S.created,questions:total,answered:total,correct,lesson:S.lesson.id}].concat((l.sessions||[]).filter(x=>x.id!==S.id));
+  renderLessons();
+}
+async function init(){
+  $("inky").innerHTML=mascot();
+  $("closeTab").onclick=()=>window.close();
+  try{META=await api("/api/meta?step="+encodeURIComponent(step))}catch(e){$("subtitle").textContent="";banner("err",esc(e.message));return}
+  $("title").textContent=META.name;
+  $("tbTitle").textContent=`inky@tracker — agent · ${META.codes}`;
+  $("subtitle").textContent=`${META.codes} · exam weight ${META.weight}`;
+  document.title=`Agent · ${META.name}`;
+  const st=META.status;
+  let saved=null;try{saved=localStorage.getItem("ccarf-agent-mode")}catch(e){}
+  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode,true));
+  if(META.sessions.length){
+    const sel=$("past");sel.hidden=false;
+    sel.innerHTML=`<option value="">all earlier sessions…</option>`+META.sessions.map(s=>`<option value="${s.id}">${esc(s.name||"")} · ${s.created.replace("T"," ").slice(0,10)} · ${s.questions}q · ${s.answered?s.correct+"/"+s.answered+" right":"not taken"}</option>`).join("");
+    sel.onchange=()=>sel.value&&openSession(sel.value);
+  }
+  setMode(saved||"nb");
+  renderLessons();
+  const want=new URLSearchParams(location.search).get("lesson");
+  const first=META.lessons.find(l=>l.id===want)||META.lessons.find(l=>l.id!=="custom"&&statusOf(l).c!=="ok")||META.lessons[0];
+  selectLesson(first.id,false);
+  $("reopen").onclick=()=>{const l=(cur.sessions||[])[0];if(l)openSession(l.id)};
+}
+$("brief").addEventListener("toggle",async()=>{
+  if($("brief").open&&$("briefText").textContent==="Loading…"){
+    try{const r=await fetch("/api/brief");$("briefText").textContent=await r.text()}catch(e){$("briefText").textContent="Could not load the brief."}
+  }
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab]");if(t)showTab(t.dataset.tab);
+  const le=e.target.closest("[data-lesson]");if(le)selectLesson(le.dataset.lesson,true);
+  const nx=e.target.closest("[data-next]");if(nx)selectLesson(nx.dataset.next,true);
+});
+
+$("go").onclick=async()=>{
+  banner("","");
+  if(nbMode){
+    setBusy(true,"reading the lesson and preparing the kit…");mood("Reading the lessons…",true);
+    try{
+      const j=await api("/api/kit",{step,lesson:cur&&cur.id,urls:$("urls").value,text:$("paste").value,sjtext:$("sjpaste").value,depth:$("depth").value,n:+$("n").value});
+      nbPanel($("chatFlow"),{pid:j.pid,prompts:j.prompts,source:j.source_text,name:j.source_name,chars:j.source_chars,vault:j.vault_copy});
+      if(j.warnings&&j.warnings.length)banner("warn",j.warnings.map(esc).join("<br>"));
+      mood("Kit ready. Take it to NotebookLM, then paste the results back.");
+    }catch(e){banner("err",esc(e.message));mood("Something went wrong.")}
+    finally{setBusy(false)}
+    return;
+  }
+  if(chatMode){
+    setBusy(true,"reading the course content and writing the prompt…");mood("Reading the lessons…",true);
+    try{
+      const j=await api("/api/prompt",{step,lesson:cur&&cur.id,urls:$("urls").value,text:$("paste").value,sjtext:$("sjpaste").value,depth:$("depth").value,n:+$("n").value});
+      chatPanel($("chatFlow"),{kind:"digest",pid:j.pid,prompt:j.prompt});
+      if(j.warnings&&j.warnings.length)banner("warn",j.warnings.map(esc).join("<br>"));
+      mood("Prompt ready. Run it in your Claude chat, then paste the reply.");
+    }catch(e){banner("err",esc(e.message));mood("Something went wrong.")}
+    finally{setBusy(false)}
+    return;
+  }
+  setBusy(true,"reading the lesson, then writing the resume and questions (this can take a minute)…");
+  mood("Reading the lessons…",true);
+  try{
+    const j=await api("/api/digest",{step,lesson:cur&&cur.id,urls:$("urls").value,text:$("paste").value,sjtext:$("sjpaste").value,depth:$("depth").value,n:+$("n").value});
+    loadSession(j.session);
+    if(j.warnings&&j.warnings.length)banner("warn",j.warnings.map(esc).join("<br>"));
+  }catch(e){banner("err",esc(e.message));mood("Something went wrong.")}
+  finally{setBusy(false)}
+};
+async function openSession(id){
+  try{const j=await api("/api/session?id="+encodeURIComponent(id));if(j.session.lesson){const l=META.lessons.find(x=>x.id===j.session.lesson.id);if(l)cur=l}loadSession(j.session)}catch(e){banner("err",esc(e.message))}
+}
+
+function loadSession(s){
+  S=s;chat=[];quiz=null;
+  $("chatFlow").hidden=true;$("chatFlow").innerHTML="";
+  $("result").hidden=false;
+  renderSummary();renderChat();
+  $("sugg").innerHTML=["What is most likely to be tested here?","Quiz me on the trickiest distinction","Explain it with a simple example","What are the common wrong answers?"].map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join("");
+  showTab("summary");
+  mood(`Ready: ${s.data.questions.length} questions saved to your vault.`);
+}
+function showTab(t){
+  for(const n of["summary","quiz","ask"]){$("tab-"+n).hidden=n!==t}
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  if(t==="quiz"){if(!S.data.questions.length)renderQuizEmpty();else if(!quiz)startQuiz();else renderQuiz()}
+  if(t==="ask")$("askIn").focus();
+}
+
+function renderQuizEmpty(){
+  const el=$("tab-quiz");
+  el.innerHTML=`<div class="card"><h2>No questions yet</h2><p class="note">Copy the quiz prompt, run it in the same NotebookLM notebook, and paste its JSON reply here.</p>
+  <div class="row"><button class="btn primary" id="qCopy" ${S.kit?"":"disabled"}>Copy quiz prompt</button><a class="btn" href="https://notebooklm.google.com" target="_blank" rel="noopener">Open NotebookLM ↗</a></div>
+  <textarea id="qIn" rows="6" placeholder="Paste NotebookLM's JSON reply…" style="margin-top:12px"></textarea>
+  <div class="row"><button class="btn primary" id="qSave">Build the quiz</button></div><div id="qMsg"></div></div>`;
+  $("qCopy").onclick=async e=>{await copyText(S.kit.quiz);e.target.textContent="Copied ✓"};
+  $("qSave").onclick=async e=>{
+    e.target.disabled=true;$("qMsg").innerHTML="";
+    try{const j=await api("/api/nbsave",{id:S.id,quiz:$("qIn").value});
+      if(!j.ok){$("qMsg").innerHTML=badReply(j);bindFix($("qMsg"),j);return}
+      loadSession(j.session);startQuiz();showTab("quiz")}
+    catch(err){$("qMsg").innerHTML=`<div class="banner err">${esc(err.message)}</div>`}
+    finally{e.target.disabled=false}
+  };
+}
+function renderSummary(){
+  const d=S.data;
+  let h="";
+  if(d.resume_md)h+=`<div class="card rmd"><h2>Resume · from NotebookLM</h2>${mdFull(d.resume_md)}</div>`;
+  if(d.exam_focus&&d.exam_focus.length)h+=`<div class="card"><h2>What to focus on</h2><ul class="clean">${d.exam_focus.map(f=>`<li>${esc(f)}</li>`).join("")}</ul><div class="note">An estimate from the exam brief and these lessons, not an official blueprint.</div></div>`;
+  if(d.summary.length)h+=`<div class="card"><h2>Remember this</h2><ol class="clean">${d.summary.map(p=>`<li>${esc(p.point)}${p.lesson?` <small>(${esc(p.lesson)})</small>`:""}</li>`).join("")}</ol></div>`;
+  if(d.traps.length)h+=`<div class="card"><h2>Traps</h2><table><tr><th>Trap</th><th>Correct move</th></tr>${d.traps.map(t=>`<tr><td>${esc(t.trap)}</td><td>${esc(t.correct_move)}</td></tr>`).join("")}</table></div>`;
+  h=`<p class="note" style="margin:14px 0 0">${esc(S.name)}</p>`+h;
+  const nq=d.questions.length;
+  h+=`<div class="row">${nq?`<button class="btn primary" id="startQuiz">Practise this lesson (${nq} questions) →</button>`:`<button class="btn primary" id="startQuiz">Add the quiz questions →</button>`}</div><p class="note">Saved to your vault: ${esc(S.md_path)}</p>`;
+  if(S.kit)h+=`<details class="brief" style="margin-top:14px"><summary>${d.resume_md?"Replace":"Add"} the resume</summary><div style="padding:0 14px 14px"><textarea id="resIn" rows="6" placeholder="Paste NotebookLM's resume here…"></textarea><div class="row"><button class="btn" id="resSave">Save resume</button><span class="note" id="resMsg"></span></div></div></details>`;
+  $("tab-summary").innerHTML=h;
+  runMermaid($("tab-summary"));
+  $("startQuiz").onclick=()=>{if(nq)startQuiz();showTab("quiz")};
+  if($("resSave"))$("resSave").onclick=async()=>{
+    try{const j=await api("/api/nbsave",{id:S.id,resume:$("resIn").value});loadSession(j.session)}catch(e){$("resMsg").textContent=e.message}
+  };
+}
+
+/* ----- quiz ----- */
+function startQuiz(indices){
+  const all=S.data.questions.map((_,i)=>i);
+  quiz={order:indices||all,pos:0,answers:{},sel:{},correct:0};
+  renderQuiz();
+}
+function answered(){return Object.keys(quiz.answers).length}
+function renderQuiz(){
+  const el=$("tab-quiz"),Q=S.data.questions;
+  if(quiz.pos>=quiz.order.length)return renderFinish();
+  const qi=quiz.order[quiz.pos],q=Q[qi],chosen=quiz.answers[qi],done=chosen!==undefined;
+  const need=ca(q).length,multi=need>1,sel=quiz.sel[qi]||[];
+  const mine=done?asArr(chosen):sel;
+  let h=`<div class="card"><div class="qhead"><span>Question ${quiz.pos+1} / ${quiz.order.length}${q.lesson?" · "+esc(q.lesson):""}${multi?" · select "+need:""}</span><span>score ${quiz.correct}/${answered()}</span></div>
+  <div class="track"><i style="width:${Math.round(100*quiz.pos/quiz.order.length)}%"></i></div>
+  <div class="stem">${esc(q.stem)}</div>`;
+  q.options.forEach((o,i)=>{
+    let cls="";
+    if(done){if(ca(q).includes(i))cls="good";else if(mine.includes(i))cls="bad"}
+    else if(mine.includes(i))cls="sel";
+    h+=`<button class="opt ${cls}" data-opt="${i}" ${done?"disabled":""}><b>${L[i]}</b><span>${esc(o)}</span></button>`;
+  });
+  if(done){
+    const ok=isOk(q,chosen);
+    h+=`<div class="fb ${ok?"good":"bad"}"><div class="v">${ok?"✓ Correct":"✗ Not quite. The answer is "+fmt(ca(q))}</div>${md(q.why)}</div>
+    <div class="row"><button class="btn primary" id="nextQ">${quiz.pos+1<quiz.order.length?"Next question →":"See results"}</button><button class="btn" id="explain">Explain more</button><span class="note">keys: letters answer · Enter next</span></div>`;
+  }else if(multi){
+    h+=`<div class="row"><button class="btn primary" id="submitQ" ${sel.length===need?"":"disabled"}>Submit answer (${sel.length}/${need} selected)</button></div><p class="note">Select exactly ${need} options (click, or press the letters), then submit with the button or Enter.</p>`;
+  }else h+=`<p class="note">Choose an answer (click, or press A–E / 1–5).</p>`;
+  el.innerHTML=h+`</div>`;
+  el.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>choose(+b.dataset.opt));
+  if($("submitQ"))$("submitQ").onclick=submitMulti;
+  if(done){$("nextQ").onclick=next;$("explain").onclick=()=>explainMore(qi,chosen)}
+}
+function commit(qi,value){
+  const q=S.data.questions[qi];
+  quiz.answers[qi]=value;const ok=isOk(q,value);if(ok)quiz.correct++;
+  api("/api/result",{id:S.id,qi,choice:value}).catch(()=>{});
+  mood(ok?"Nice.":"Noted. It's in your vault as a weak spot.");
+  renderQuiz();
+}
+function choose(i){
+  const qi=quiz.order[quiz.pos];if(quiz.answers[qi]!==undefined)return;
+  const q=S.data.questions[qi],need=ca(q).length;
+  if(need===1)return commit(qi,i);
+  const cur=quiz.sel[qi]||[];
+  quiz.sel[qi]=cur.includes(i)?cur.filter(x=>x!==i):(cur.length<need?[...cur,i]:cur);
+  renderQuiz();
+}
+function submitMulti(){
+  const qi=quiz.order[quiz.pos],q=S.data.questions[qi],sel=quiz.sel[qi]||[];
+  if(quiz.answers[qi]!==undefined||sel.length!==ca(q).length)return;
+  commit(qi,asArr(sel));
+}
+function next(){quiz.pos++;renderQuiz();window.scrollTo({top:document.querySelector(".tabs").offsetTop-10,behavior:"smooth"})}
+function renderFinish(){
+  const Q=S.data.questions,total=quiz.order.length,pct=Math.round(100*quiz.correct/total);
+  const misses=quiz.order.filter(i=>!isOk(S.data.questions[i],quiz.answers[i]));
+  let h=`<div class="card"><h2>Results</h2><div class="score">${quiz.correct}/${total} <span style="font-size:1rem;color:var(--mute)">${pct}%</span></div>
+  <div class="track" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+  <p>${pct>=80?"✓ Pass-level score. This lesson is done: move to the next one.":"Below the 80% mark. Review the misses, retry them, then move on."}</p>`;
+  if(misses.length){h+=`<h2 style="margin-top:18px">Missed</h2>`+misses.map(i=>{const q=Q[i];return `<div class="miss"><b>✗</b> ${esc(q.stem)}<br><span class="note">Correct: ${ca(q).map(k=>L[k]+") "+esc(q.options[k])).join(" · ")}</span></div>`}).join("")}
+  h+=`<div class="row">${misses.length?`<button class="btn primary" id="retry">Retry the ${misses.length} missed</button>`:""}<button class="btn" id="again">Restart all</button><button class="btn" id="more">10 more new questions</button>${nextBtn(pct>=80)}</div><div class="busy" id="moreBusy"><span class="spin"></span><span>writing new questions…</span></div></div><div id="moreFlow" hidden></div>`;
+  $("tab-quiz").innerHTML=h;
+  mood(`Quiz done: ${quiz.correct}/${total}.`);
+  if(!quiz.recorded&&answered()===total&&total===S.data.questions.length){quiz.recorded=true;recordProgress(quiz.correct,total)}
+  if($("retry"))$("retry").onclick=()=>startQuiz(misses);
+  $("again").onclick=()=>startQuiz();
+  $("more").onclick=async()=>{
+    if(nbMode){
+      try{const j=await api("/api/kit",{kind:"more",id:S.id,n:10,depth:$("depth").value});nbMore($("moreFlow"),j.prompts.quiz)}
+      catch(e){banner("err",esc(e.message))}
+      return;
+    }
+    if(chatMode){
+      try{const j=await api("/api/prompt",{kind:"more",id:S.id,n:10});chatPanel($("moreFlow"),{kind:"more",id:S.id,prompt:j.prompt})}
+      catch(e){banner("err",esc(e.message))}
+      return;
+    }
+    $("more").disabled=true;$("moreBusy").style.display="flex";mood("Writing new questions…",true);
+    try{const before=S.data.questions.length;const j=await api("/api/more",{id:S.id,n:10});S.data.questions=j.questions;
+      startQuiz(j.questions.map((_,i)=>i).slice(before));mood(`${j.added} new questions added and saved.`)}
+    catch(e){banner("err",esc(e.message));$("more").disabled=false;$("moreBusy").style.display="none";mood("Something went wrong.")}
+  };
+}
+document.addEventListener("keydown",e=>{
+  if(!S||!quiz||$("tab-quiz").hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.metaKey||e.ctrlKey)return;
+  if(quiz.pos>=quiz.order.length)return;
+  const qi=quiz.order[quiz.pos],q=S.data.questions[qi],k=e.key.toLowerCase();
+  if(quiz.answers[qi]===undefined){
+    const i="abcdef".indexOf(k),j="123456".indexOf(k),v=i>=0?i:j;
+    if(v>=0&&v<q.options.length)choose(v);
+    else if(e.key==="Enter"&&ca(q).length>1)submitMulti();
+  }else if(e.key==="Enter"||e.key==="ArrowRight")next();
+});
+
+/* ----- ask ----- */
+function renderChat(){
+  $("chat").innerHTML=chat.map(m=>`<div class="msg ${m.role==="user"?"user":"bot"}">${md(m.content)}</div>`).join("");
+  $("chat").scrollTop=$("chat").scrollHeight;
+}
+async function ask(text){
+  text=(text||"").trim();if(!text||!S)return;
+  if(chatMode||nbMode){
+    chat.push({role:"user",content:text});copyText(text);
+    chat.push({role:"assistant",content:nbMode?"I copied your question to the clipboard. Paste it into the NotebookLM chat for this lesson: it answers from your sources and cites them.":"Chat mode can't answer here, so I copied your question to the clipboard. Paste it into the Claude chat where you ran the prompt. That chat already has the lessons."});
+    renderChat();$("askIn").value="";mood("Question copied.");return;
+  }
+  chat.push({role:"user",content:text});renderChat();$("askIn").value="";$("askGo").disabled=true;
+  $("chat").insertAdjacentHTML("beforeend",`<div class="msg bot" id="think"><span class="spin" style="display:inline-block"></span> thinking…</div>`);
+  mood("Thinking…",true);
+  try{const j=await api("/api/ask",{id:S.id,history:chat});chat.push({role:"assistant",content:j.reply});mood("Ask me anything else.")}
+  catch(e){chat.pop();banner("err",esc(e.message));mood("Something went wrong.")}
+  finally{$("askGo").disabled=false;renderChat()}
+}
+function explainMore(qi,choice){
+  const q=S.data.questions[qi];
+  showTab("ask");
+  const mineTxt=asArr(choice).map(i=>`${L[i]}) ${q.options[i]}`).join("; ");
+  const rightTxt=ca(q).map(i=>`${L[i]}) ${q.options[i]}`).join("; ");
+  ask(`Explain this exam-style question: "${q.stem}" I chose ${mineTxt}. The correct answer is ${rightTxt}. Why is my pick wrong (or why is the answer right), and what rule should I remember?`);
+}
+$("askGo").onclick=()=>ask($("askIn").value);
+$("askIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask($("askIn").value)});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-ask]");if(a)ask(a.dataset.ask)});
+
+init();
+</script>
+</body>
+</html>

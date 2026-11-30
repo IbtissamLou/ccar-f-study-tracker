@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAR-F Diagnostic</title>
+<style>
+:root{--bg:#0f0d16;--win:#1a1726;--win2:#201c2f;--line:#2e2943;--ink:#e9e6f4;--mute:#8d88a6;--purple:#a78bfa;--teal:#5eead4;--yellow:#fbbf24;--red:#f87171;--green:#4ade80;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.55;padding:28px 14px 80px;background:radial-gradient(900px 500px at 20% -10%,#2a1f4a55,transparent),var(--bg)}
+.window{max-width:860px;margin:0 auto;background:var(--win);border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 80px #0009}
+.titlebar{padding:14px 18px;border-bottom:1px solid var(--line);color:var(--mute);background:#1d1a2b;border-radius:14px 14px 0 0;display:flex;gap:10px;align-items:center}
+.titlebar a{color:var(--mute);margin-left:auto;font-size:.8rem}
+.content{padding:24px 26px 30px}
+h1{margin:0 0 6px;font:700 1.35rem var(--sans);letter-spacing:.08em;text-transform:uppercase}
+h2{margin:22px 0 8px;font:600 .75rem var(--mono);letter-spacing:.14em;color:var(--purple);text-transform:uppercase}
+p{margin:6px 0}.mute{color:var(--mute)}
+.card{background:var(--win2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.btn{background:#17141f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:inherit;font-size:.84rem;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--purple)}.btn.primary{background:var(--teal);color:#0d1d1a;border-color:var(--teal);font-weight:700}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.bar{height:8px;background:#13111c;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:99px}
+.prog{height:4px;background:#13111c;border-radius:99px;overflow:hidden;margin-bottom:16px}.prog i{display:block;height:100%;background:var(--teal);transition:width .2s}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:9px 0;cursor:pointer;background:#17141f}
+.opt:hover{border-color:var(--purple)}.opt.on{border-color:var(--teal);background:#12302d}
+.opt input{margin-top:4px;accent-color:#5eead4}
+.tag{display:inline-block;font-size:.7rem;padding:2px 9px;border-radius:99px;border:1px solid #4a3d86;color:var(--purple);margin-right:6px}
+.tag.hot{border-color:#6b2a33;color:var(--red)}.tag.mid{border-color:#5a4a1a;color:var(--yellow)}.tag.ok{border-color:#1f4a45;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+a{color:var(--teal)}.banner{border-radius:10px;padding:12px 14px;margin:12px 0;background:#341a1e;border:1px solid #6b2a33;color:#ffb4b4}
+.miss{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin:14px 0}
+@media(max-width:560px){.content{padding:18px 14px}}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><span>CCAR-F · diagnostic</span><a href="/">all steps</a></div>
+  <div class="content" id="root"><p class="mute">Loading…</p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let QS=[],ANS={},I=0;
+async function api(path,body){
+  const opt=body?{method:"POST",headers:{"Content-Type":"application/json","X-Agent":"1"},body:JSON.stringify(body)}:{};
+  const r=await fetch(path,opt),j=await r.json();
+  if(!r.ok)throw new Error(j.error||"Request failed");
+  return j;
+}
+function need(q){const m=q.stem.match(/select\s+(two|three)/i);return m?(m[1].toLowerCase()==="two"?2:3):1}
+function start(){
+  $("root").innerHTML=`<h1>Before you study: find your weak spots</h1>
+  <p class="mute">25 scenario questions, 5 per domain. Takes about 30 to 35 minutes.</p>
+  <div class="card">
+    <p>Rules that make the result useful:</p>
+    <ul><li>Closed book. Do not look anything up, even if you are unsure.</li>
+    <li>If you are guessing, press <b>I'm guessing</b>. It counts as wrong, but it tells the plan you don't know the topic.</li>
+    <li>Some questions say <b>select TWO</b>. Both must be right to score.</li></ul>
+    <p class="mute">The result ranks the five domains by <b>exam weight × how much you missed</b>, lists the exact lessons to read first, and saves everything to your vault so the tracker can reorder your plan.</p>
+    <div class="row"><button class="btn primary" id="go">Start the diagnostic</button><span class="mute" id="prev"></span></div>
+  </div>`;
+  $("go").onclick=()=>{I=0;ANS={};show()};
+  api("/api/diagnostic/latest").then(r=>{if(r.taken){$("prev").innerHTML=`Last result: ${esc(r.overall)} on ${esc(r.date)}. <a href="#" id="see">View it</a>`;$("see").onclick=e=>{e.preventDefault();results(r)}}}).catch(()=>{});
+}
+function show(){
+  const q=QS[I],n=need(q),cur=ANS[q.id]||[];
+  $("root").innerHTML=`<div class="prog"><i style="width:${(I/QS.length)*100}%"></i></div>
+  <p class="mute">Question ${I+1} of ${QS.length}${n>1?` · <b style="color:var(--yellow)">select ${n===2?"TWO":"THREE"}</b>`:""}</p>
+  <p style="font-size:1rem;margin:10px 0 14px">${esc(q.stem)}</p>
+  <div id="opts">${q.options.map((o,k)=>`<label class="opt ${cur.includes(k)?"on":""}"><input type="${n>1?"checkbox":"radio"}" name="o" value="${k}" ${cur.includes(k)?"checked":""}><span>${esc(o)}</span></label>`).join("")}</div>
+  <div class="row"><button class="btn" id="back" ${I?"":"disabled"}>Back</button>
+  <button class="btn" id="guess">I'm guessing</button>
+  <button class="btn primary" id="next" disabled>${I===QS.length-1?"Finish":"Next"}</button></div>`;
+  const upd=()=>{const v=[...document.querySelectorAll("#opts input:checked")].map(x=>+x.value);ANS[q.id]=v;
+    document.querySelectorAll(".opt").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
+    $("next").disabled=v.length!==n};
+  document.querySelectorAll("#opts input").forEach(x=>x.onchange=upd);upd();
+  if(!(ANS[q.id]||[]).length)$("next").disabled=true;
+  const go=()=>{if(I===QS.length-1)finish();else{I++;show()}};
+  $("next").onclick=go;
+  $("guess").onclick=()=>{ANS[q.id]=[];go()};
+  $("back").onclick=()=>{I--;show()};
+}
+async function finish(){
+  $("root").innerHTML='<p class="mute">Scoring and saving to your vault…</p>';
+  try{
+    const r=await api("/api/diag/save",{answers:QS.map(q=>({id:q.id,picked:ANS[q.id]||[]}))});
+    results(r);
+  }catch(e){$("root").innerHTML=`<div class="banner">${esc(e.message)}</div><div class="row"><button class="btn" onclick="show()">Back to the questions</button></div>`}
+}
+const COL={"focus first":"var(--red)","review":"var(--yellow)","light pass":"var(--green)"};
+function results(r){
+  const doms=[...r.domains].sort((a,b)=>b.focus-a.focus);
+  const wk=[...new Map(r.missed.map(m=>[m.lesson,m])).values()];
+  $("root").innerHTML=`<h1>Your starting point</h1>
+  <p>Score <b>${esc(r.overall)}</b> · exam-weighted <b>${r.weighted_pct}%</b> <span class="mute">(${esc(r.date)}). A diagnostic is a rough guide, not a prediction of the real score.</span></p>
+  <h2>Where to focus</h2>
+  ${doms.map((d,i)=>`<div class="card" style="margin:10px 0"><div><b>${i+1}. ${esc(d.domain)} ${esc(d.name)}</b>
+    <span class="tag ${d.level==="focus first"?"hot":d.level==="review"?"mid":"ok"}" style="margin-left:8px">${esc(d.level)}</span></div>
+    <div class="mute" style="font-size:.8rem">${d.right}/${d.total} right · ${d.weight}% of the exam · ${d.share}% of your study time</div>
+    <div class="bar"><i style="width:${Math.round(d.score*100)}%;background:${COL[d.level]}"></i></div>
+    <div class="row" style="margin-top:10px"><a class="btn" href="/agent?step=${esc(d.step)}">Open the study agent for ${esc(d.domain)}</a></div></div>`).join("")}
+  <h2>Lessons to read first</h2>
+  ${wk.length?`<table><tr><th>Lesson</th><th>Domain</th></tr>${wk.map(m=>`<tr><td>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)} ↗</a>`:esc(m.title)}</td><td>${esc(m.domain)}</td></tr>`).join("")}</table>`:'<p class="mute">You got everything right. Go straight to mocks and keep your weakest domain warm.</p>'}
+  <h2>What you missed</h2>
+  ${r.missed.map(m=>`<div class="miss"><div><span class="tag">${esc(m.domain)}</span><span class="tag">${esc(m.lesson)}</span></div><p>${esc(m.stem)}</p>
+    <p class="mute">You: ${esc(m.yours.join(" / "))}</p><p style="color:var(--green)">Correct: ${esc(m.correct.join(" / "))}</p><p class="mute">${esc(m.why)}</p></div>`).join("")||'<p class="mute">Nothing missed.</p>'}
+  <p class="mute">Saved in your vault: Notes/Diagnostic (CCAR-F).md. Open the tracker and the Diagnostic card will show this order.</p>
+  <div class="row"><button class="btn" id="again">Retake it later</button></div>`;
+  $("again").onclick=start;
+}
+api("/api/diag/bank").then(j=>{QS=j.questions;start()}).catch(e=>{$("root").innerHTML=`<div class="banner">${esc(e.message)}</div>`});
+</script>
+</body></html>
