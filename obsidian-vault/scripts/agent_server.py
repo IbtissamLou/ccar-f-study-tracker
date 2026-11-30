@@ -12,10 +12,6 @@ What it does
   - Generates a digest (exam focus, key points, traps) and exam-style questions, then saves
     them in your vault (Notes/Digests/) so Obsidian and your other agent can read them.
   - Appends every missed quiz question to Notes/Quiz Misses.md.
-
-Options: --port 8765  --mock (canned answers, no API calls)  --open (open the browser)
-Model: pinned with CCARF_MODEL (default in course_digest.py).
-It listens on 127.0.0.1 only and rejects requests from other sites.
 """
 import argparse
 import ipaddress
@@ -63,7 +59,7 @@ MODEL = cd.MODEL
 MOCK = False
 LOCK = threading.Lock()
 AIC = "https://aicertguides.com/learn/"
-SJ = ""  # no official Skilljar prep modules exist for the Architect exam; Source 2 is any optional second source
+SJ = ""  
 
 STEPS = {
     "s1": {"name": "Agentic Architecture & Orchestration", "codes": "D1", "domain": "D1", "weight": "27%", "aic": ["1-agentic-architecture"], "sj": None},
@@ -74,7 +70,7 @@ STEPS = {
     "s6": {"name": "Mock Exams & Final Review", "codes": "Mocks", "domain": "Mocks", "weight": "exam readiness", "aic": [], "sj": None},
 }
 
-# Lessons per step, read from the aicertguides domain pages (30 lessons). If the site adds lessons, add a line here.
+# Lessons per step, read from the aicertguides domain pages (30 lessons). 
 LESSON_TABLE = {
     "s1": [("1-agentic-architecture", [("1-1-agentic-loops", "1.1 Agentic Loops"), ("1-2-orchestration-patterns", "1.2 Multi-Agent Orchestration"), ("1-3-subagent-invocation-context", "1.3 Subagent Invocation and Context Passing"),
                                         ("1-4-workflow-enforcement-handoff", "1.4 Workflow Enforcement and Handoff"), ("1-5-agent-sdk-hooks", "1.5 Agent SDK Hooks"), ("1-6-task-decomposition", "1.6 Task Decomposition Strategies"), ("1-7-session-state-resumption", "1.7 Session State and Resumption")])],
@@ -161,7 +157,7 @@ def gather_url(u):
     safe_url(u)
     m = re.match(r"https?://(?:www\.)?aicertguides\.com/learn/([^/?#]+)/?$", u)
     try:
-        if m:  # a domain overview page: read every lesson in it
+        if m: 
             slug = m.group(1)
             paths = cd.find_lessons(cd.fetch(u), slug)
             if not paths:
@@ -193,7 +189,6 @@ def lesson_blocks(lessons, cap=None):
 # ---------- Claude ----------
 def system_blocks(rules):
     brief = (AGENT_DIR / "exam_brief.md").read_text(encoding="utf-8")
-    # brief first and cached: it's identical across every call type, so it caches once
     return [{"type": "text", "text": brief, "cache_control": {"type": "ephemeral"}}, {"type": "text", "text": rules}]
 
 
@@ -219,7 +214,6 @@ def claude(system, messages, max_tokens, mock_text=""):
                 msg = json.loads(raw)["error"]["message"]
             except Exception:
                 msg = raw[:300]
-            # retry only transient failures; a spend-cap 429 can't be fixed by retrying
             transient = e.code in (429, 500, 502, 503, 504, 529) and "enforced_spend_limit_reached" not in raw
             if transient and attempt < 3:
                 wait = float(e.headers.get("retry-after") or 0) or min(30, 2 ** attempt)
@@ -345,7 +339,7 @@ def collect_lessons(body):
     for u in urls[:8]:
         try:
             lessons += gather_url(u)
-        except AgentError as e:  # one bad link shouldn't sink the run if there is other content
+        except AgentError as e: 
             warnings.append(f"{u}: {e}")
     if pasted:
         lessons.append(("Pasted content", pasted))
@@ -411,7 +405,7 @@ def op_digest(body):
 
 
 # ----- chat mode: no API key. The server writes the prompt, you run it in your own Claude chat, then paste the answer back. -----
-CHAT_CAP = 60_000  # characters of lesson text per pasted prompt; keeps it comfortable for a chat window
+CHAT_CAP = 60_000  # characters of lesson text per pasted prompt;
 PENDING = DATA / "_pending"
 
 
@@ -490,8 +484,8 @@ def op_import(body):
 
 # ----- NotebookLM mode: the server prepares the source file and prompts; NotebookLM writes the resume and questions -----
 SOURCES_DIR = DIGESTS / "_sources"
-NB_CAP = 450_000  # characters; NotebookLM's per-source limit is far higher, this just keeps the file sane
-CITE = re.compile(r"(?<=[^\s:\[,{])\s?\[\d+(?:\s*[,\u2013-]\s*\d+)*\]")  # NotebookLM citation markers like [1] or [2, 3]; never an array value such as "answers":[0,3]
+NB_CAP = 450_000  
+CITE = re.compile(r"(?<=[^\s:\[,{])\s?\[\d+(?:\s*[,\u2013-]\s*\d+)*\]") 
 
 
 def prep_json(text):
