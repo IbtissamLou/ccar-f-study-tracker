@@ -1,22 +1,28 @@
 # CCAR-F Learning Vault
 
+## Open the tracker
+
+https://ibtissamlou.github.io/ccar-f-study-tracker/ (Chrome or Edge)
+
+- **Tracker only:** just open the link. The diagnostic, schedule, checklist and Pomodoro timer work on their own, and progress is saved in your browser.
+- **Full version (study agent + Obsidian):** click **Code → Download ZIP**, unzip it, open a terminal in the folder, run `python3 scripts/agent_server.py`, then use the link above. The agent buttons and *Connect vault folder* now work. Needs Python 3.
+
 A persistent, searchable record of how you study for the Claude Certified Architect – Foundations exam and build your productivity app. Everything is plain markdown, so Obsidian, scripts and a local AI agent can all read it.
 
 ## Setup (10 minutes)
 
 1. **Open the vault.** In Obsidian choose *Open folder as vault* and select this folder.
 2. **Install Dataview.** Settings → Community plugins → Browse → *Dataview* → Install → Enable. Then in Dataview's settings turn on *Enable JavaScript Queries* (the dashboard uses them).
-3. **Connect the tracker.** Open `ccar-f-study-plan.html` in Chrome or Edge, open the *Pomodoro & Obsidian log* panel, click **Connect vault folder**, and pick this folder. After that every completed Pomodoro, captured note and checked task is written into the vault automatically. In other browsers use the download buttons and drop the files into `Daily Logs/` yourself.
+3. **Connect the tracker.** Open the tracker link above in Chrome or Edge, open the *Pomodoro & Obsidian log* panel, click **Connect vault folder**, and pick this folder. After that every completed Pomodoro, captured note and checked task is written into the vault automatically. In other browsers use the download buttons and drop the files into `Daily Logs/` yourself.
    - You re-connect once per browser session (browsers don't remember folder access).
-1. **Check the dashboard.** Open `00 Dashboard.md` in reading view after your first logged session.
-2. run `python scripts/agent_server.py` from the vault root and take the diagnostic (folder - click New Terminal at Folder)
-3. **Try the tools** (needs Python 3; `matplotlib` is optional for the chart):
+4. **Check the dashboard.** Open `00 Dashboard.md` in reading view after your first logged session.
+5. **Start the agent and take the diagnostic.** In the vault folder open a terminal (on a Mac: right-click the folder, *New Terminal at Folder*) and run `python3 scripts/agent_server.py`. Leave it running.
+6. **Try the tools** (needs Python 3; `matplotlib` is optional for the chart):
    ```
    python scripts/vault_tools.py stats --days 14
    python scripts/vault_tools.py search stop_reason
    python scripts/vault_tools.py weak
    ```
-
 
 ## Step 0: the diagnostic
 
@@ -46,11 +52,11 @@ Rule of thumb: **generated files are overwritten, so write your own thoughts in 
 
 Each step in the plan has a **✦ agent** button. It opens a page where you give the agent the course (a link, or pasted text) and it returns what to focus on, a summary, the traps, and an interactive quiz that marks each answer right or wrong straight away. You can also ask it follow-up questions, get 10 more questions, and reopen earlier sessions.
 
-**Read the course first, then use the agent as a filter.** The *output* menu defaults to **Cheat sheet (short)**: about 350 words per lesson with only what to remember (rules, numbers, defaults, names), the traps, a few "if the question says X, think Y" cues and, only when useful, one comparison table or one small diagram. Pick **Full resume** only for a lesson you have not read. Under each lesson the page also shows which questions of the practice-set PDF to do next (for example Q2.4-Q2.8, pp. 5-6). Quizzes include multiple-response questions ("Which TWO...", five options) because the exam has them.
+**Read the course first, then use the agent as a filter.** The *output* menu defaults to **Cheat sheet (short)**: about 350 words per lesson with only what to remember (rules, numbers, defaults, names), the traps, a few "if the question says X, think Y" cues and, only when useful, one comparison table or one small diagram. Pick **Full resume** only for a lesson you have not read. Quizzes include multiple-response questions ("Which TWO...", five options) because the exam has them.
 
-**Resume with NotebookLM (default mode).** Pick a lesson, add the two sources, click *Build the NotebookLM kit*. You get (1) the lesson as one merged `.txt` to upload as a source in a new NotebookLM notebook, (2) a resume prompt that asks for a coverage map first, then the content in whatever form fits (bullets, tables, Mermaid diagrams, short paragraphs), (3) a gap-check prompt that hunts for details the resume left out, and (4) a quiz prompt that returns JSON. Paste the resume and the JSON back into the page: the resume is shown with tables and diagrams rendered, saved into the lesson's note in `Notes/Digests/`, and the JSON becomes the interactive quiz. The exam style the quiz prompt uses lives in `scripts/agent/notebooklm_style.md`; edit it as you learn more about the real exam. NotebookLM can also make a Mind Map, Data Table or Infographic from the same sources in its Studio panel.
+**Resume with NotebookLM (default mode).** Pick a lesson, add the sources, click *Build the NotebookLM kit*. You get (1) the lesson as one merged `.txt` to upload as a source in a new NotebookLM notebook, (2) a resume prompt that asks for a coverage map first, then the content in whatever form fits (bullets, tables, Mermaid diagrams, short paragraphs), (3) a gap-check prompt that hunts for details the resume left out, and (4) a quiz prompt that returns JSON. Paste the resume and the JSON back into the page: the resume is shown with tables and diagrams rendered, saved into the lesson's note in `Notes/Digests/`, and the JSON becomes the interactive quiz. The exam style the quiz prompt uses lives in `scripts/agent/notebooklm_style.md`; edit it as you learn more about the real exam. NotebookLM can also make a Mind Map, Data Table or Infographic from the same sources in its Studio panel.
 
-**Lesson by lesson.** The agent page lists every lesson of the step (30 across the five domains, read from aicertguides). Pick one, then add its two sources: the aicertguides link is prefilled and read automatically, and the Skilljar lesson text is pasted in (Skilljar needs a login). You get one resume of the important details plus a short quiz for that lesson only, then *Next lesson →*. The list shows ✓ once you score 80% or more. Each lesson is saved as its own note in `Notes/Digests/`, and misses carry a `[lesson:: 2.3]` tag.
+**Lesson by lesson.** The agent page lists every lesson of the step (30 across the five domains, read from aicertguides). Pick one, then add its two sources: the aicertguides link is prefilled and read automatically, and an optional second source (an Anthropic docs page, your own notes) can be pasted in. You get one resume of the important details plus a short quiz for that lesson only, then *Next lesson →*. The list shows ✓ once you score 80% or more. Each lesson is saved as its own note in `Notes/Digests/`, and misses carry a `[lesson:: 2.3]` tag.
 
 **No API key? Use Claude chat mode (free).** Start the server with `python scripts/agent_server.py` (no key needed). On the agent page keep **✦ Claude chat · free, no key** selected, click *Build the prompt*, copy it into a new chat on claude.ai, then paste Claude's JSON reply back. You get the same summary and interactive quiz. It uses your normal Claude chat allowance, not API credits. "10 more questions" works the same way; the Ask tab copies your question so you can paste it into that chat.
 
@@ -62,7 +68,7 @@ One-time setup for the API mode (optional):
 Good to know:
 - A whole aicertguides domain page (the default link) reads every lesson in it. Any second source can be pasted: paste its transcript or your notes into the text box instead.
 - What the agent "already knows" (exam facts, domain weights, question style, how distractors are built, five style examples) lives in `scripts/agent/exam_brief.md`. Edit it as you learn more about the real exam; it's visible on the agent page too.
-- Everything is saved in the vault: the digest as a note in `Notes/Digests/`, and every question you miss as a line in `Notes/Quiz Misses.md`. `python scripts/vault_tools.py weak` lists those together with your tracker weak spots.
+- Everything is saved in the vault: the digest as a note in `Notes/Digests/`, and every question you miss as a line in `Notes/Quiz Misses (CCAR-F).md`. `python scripts/vault_tools.py weak` lists those together with your tracker weak spots.
 - If you start the server on another port (`--port 9000`), change `AGENT_BASE` near the bottom of the plan's script to match.
 - The server only listens on your own machine and rejects requests from other websites.
 
@@ -75,10 +81,10 @@ Make one for another domain (needs `pip install anthropic` and an `ANTHROPIC_API
 ```
 python scripts/course_digest.py aic D5                    # public lessons from aicertguides
 python scripts/course_digest.py aic D5 --dry-run          # fetch only, no API call
-python scripts/course_digest.py file my-notes/m4.txt --name "M4 Security and Evals" --domain D7 --step s6
+python scripts/course_digest.py file my-notes/m4.txt --name "My notes" --domain D3 --step s3
 ```
 
-For any other source, save the transcript or your own notes to a text file and use `file`. The model is pinned with the `CCDVF_MODEL` environment variable. `--style-file` takes a few questions you've already seen in your own mock-exam account, used only to match style. Downloaded lesson text is kept in `Notes/Digests/_sources/` for your own study, so don't share it.
+For any other source, save the transcript or your own notes to a text file and use `file`. The model is pinned with the `CCARF_MODEL` environment variable. `--style-file` takes a few questions you've already seen in your own mock-exam account, used only to match style. Downloaded lesson text is kept in `Notes/Digests/_sources/` for your own study, so don't share it.
 
 ## Pointing a local AI agent at the vault
 
@@ -90,3 +96,4 @@ Run your agent with this folder as its working directory (or give it read access
 - "Quiz me on my weak spots from this week."
 
 Any agent that can read files and run a shell command works. If yours supports MCP, you can also expose the folder through a filesystem-style server instead.
+yours supports MCP, you can also expose the folder through a filesystem-style server instead.
